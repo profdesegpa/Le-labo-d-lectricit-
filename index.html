@@ -139,7 +139,7 @@ header{position:relative}
   <select id="obj" aria-label="Objet à tester"></select>
   <button id="addobj">Poser l'objet</button></div>
   <div id="selbox"><b id="seltitle"></b><div class="acts" id="selacts"></div></div>
-  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
+  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour courber un câble : je fais glisser son milieu. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
   <label class="chk" id="profl"><input type="checkbox" id="prof"> Options enseignant</label>
   <button id="clear" class="dan">Tout enlever</button>
 </aside>
@@ -421,6 +421,7 @@ function cabPath(w) {
   const LEN = w.len ? Math.max(w.len, d) : CAB_LEN, sag = Math.max(w.len ? 10 : 18, Math.min(170, Math.sqrt(Math.max(LEN * LEN - d * d, 0)) * 0.42));
   const t = d > 1 ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 1, y: 0 };
   const m = { x: (a.x + b.x) / 2, y: w.lift ? Math.min(a.y, b.y) - w.lift : Math.max(a.y, b.y) * 0.35 + (a.y + b.y) / 2 * 0.65 + sag };
+  if (w.mo) { m.x += w.mo.x; m.y += w.mo.y; } w._m = m;
   const k = 34 + Math.min(60, d * 0.12), h = 18 + d * 0.22;
   return `M${a.x},${a.y} C${a.x + ua.x * k},${a.y + ua.y * k} ${m.x - t.x * h},${m.y - t.y * h * 0.3} ${m.x},${m.y} S${b.x + ub.x * k},${b.y + ub.y * k} ${b.x},${b.y}`;
 }
@@ -452,12 +453,16 @@ function render() {
       <path d="${d}" fill="none" stroke="#e8a060" stroke-width="2.4" stroke-dasharray="7 3" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="#ffe0b8" stroke-width="1" stroke-opacity=".9" transform="translate(-0.8,-0.8)"/>
       ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
-      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`); continue; }
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="${COARSE ? 30 : 22}" style="cursor:grab"/>
+      ${selw ? `<circle cx="${w._m.x}" cy="${w._m.y}" r="13" fill="#fff" stroke="#1F5F99" stroke-width="4" style="pointer-events:none"/>` : ''}
+      <circle data-act="cab" data-cab="${w.id}" cx="${w._m.x}" cy="${w._m.y}" r="${COARSE ? 30 : 20}" fill="transparent" style="cursor:grab"/>`); continue; }
     out.push(`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="9"/>
       <path d="${d}" fill="none" stroke="${w.color}" stroke-width="6" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" transform="translate(-1.5,-1.5)"/>
       ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
-      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="${COARSE ? 30 : 22}" style="cursor:grab"/>
+      ${selw ? `<circle cx="${w._m.x}" cy="${w._m.y}" r="13" fill="#fff" stroke="#1F5F99" stroke-width="4" style="pointer-events:none"/>` : ''}
+      <circle data-act="cab" data-cab="${w.id}" cx="${w._m.x}" cy="${w._m.y}" r="${COARSE ? 30 : 20}" fill="transparent" style="cursor:grab"/>
       ${S.cur && Math.abs(RES.cab[w.id] || 0) > 0.004 ? `<path id="cur-${w.id}" d="${d}" fill="none" stroke="none" style="pointer-events:none"/>` : ''}`);
   }
   const depth = (e, n = 0) => (e.term && e.term[0] === 'w' && n < 12 ? 1 + depth(endRef(e.term) || {}, n + 1) : 0);
@@ -652,8 +657,8 @@ svg.addEventListener('pointerdown', (e) => {
   const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
   if (act === 'body' || act === 'bulb' || act === 'lever') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
   else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en); en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
-  else if (act === 'term') { if (ACC && ACC.it.cable - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: t.dataset.term }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
-  else if (act === 'cab') { S.sel = { cab: +t.dataset.cab }; drag = null; }
+  else if (act === 'term') { const c = byId(+t.dataset.term.split(':')[0]); drag = { kind: 'comp', act: 'body', c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
+  else if (act === 'cab') { const w = cabById(+t.dataset.cab); S.sel = { cab: w.id }; drag = { kind: 'bend', w, mo0: { ...(w.mo || { x: 0, y: 0 }) }, x0: p.x, y0: p.y, moved: false }; }
   render();
 });
 svg.addEventListener('pointermove', (e) => {
@@ -663,11 +668,13 @@ svg.addEventListener('pointermove', (e) => {
   if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
   if (!drag.moved) return;
   if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(200, Math.min(640, p.y - drag.dy)); }
+  else if (drag.kind === 'bend') { let x = drag.mo0.x + p.x - drag.x0, y = drag.mo0.y + p.y - drag.y0; const L = Math.hypot(x, y); if (L > 320) { x *= 320 / L; y *= 320 / L; } drag.w.mo = { x, y }; }
   else { drag.en.x = p.x - drag.dx; drag.en.y = p.y - drag.dy; }
   later();
 });
 function endDrag(e) {
   if (!drag) return; const d = drag; drag = null; if (d.kind === 'pan') return; const p = pt(e);
+  if (d.kind === 'bend') { render(); return; }
   if (d.kind === 'comp') {
     if (!d.moved) {
       if (d.act === 'bulb') d.c.vissee = !d.c.vissee;
