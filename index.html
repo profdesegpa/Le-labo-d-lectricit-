@@ -64,6 +64,42 @@ header{position:relative}
 #gback{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:36px}
 #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#7a1d12;border:2px solid var(--warn);border-radius:12px;padding:8px 16px;font-weight:700;display:none;max-width:90%;text-align:center;z-index:2}
 @media(max-width:800px){main{flex-direction:column}aside{width:auto;max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}.items{grid-template-columns:repeat(4,1fr)}}
+/* zoom du plan de travail */
+#zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#zoom button{width:46px;height:46px;min-height:46px;padding:0;font-size:22px;font-weight:700;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#rot{display:none}
+/* téléphone (petit écran, en hauteur ou en largeur) */
+@media (max-width:800px),(max-height:520px){
+  header{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 8px}
+  h1{font-size:16px;margin-right:2px}
+  header button,header select{font-size:14px;min-height:38px;padding:4px 10px;flex:none}
+  #menu{position:fixed;top:52px;left:8px;right:8px;min-width:0}
+  aside .small,aside h2{display:none}
+  #selbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+  #selbox button{font-size:14px;min-height:40px}
+  #msg{font-size:14px;top:6px;padding:6px 10px}
+}
+/* téléphone en hauteur : la boîte devient une bande horizontale */
+@media (max-width:800px) and (orientation:portrait){
+  h1{display:none}
+  aside{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding:6px 8px;gap:6px;align-items:stretch}
+  .items{display:flex;gap:6px}
+  .items button{min-width:78px;padding:4px;font-size:12px}
+  .items svg{width:52px;height:34px}
+  #objbox{display:contents}
+  #obj,#addobj{flex:none;font-size:13px}
+  #clear,#profl{flex:none}
+  #rot{display:flex;position:absolute;left:8px;right:8px;top:8px;z-index:3;align-items:center;gap:8px;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;color:var(--blue)}
+  #rot button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:auto}
+}
+/* téléphone en largeur : boîte étroite à gauche */
+@media (max-height:520px) and (orientation:landscape){
+  aside{width:150px;padding:6px;gap:6px}
+  .items{grid-template-columns:1fr}
+  .items button{flex-direction:row;justify-content:flex-start;gap:6px;padding:4px 6px;font-size:13px}
+  .items svg{width:44px;height:30px;flex:none}
+  .items button .small{display:none}
+}
 @media(prefers-reduced-motion:reduce){.anim{display:none}.heatw{animation:none!important}}
 @keyframes rise{0%{transform:translateY(8px);opacity:.15}50%{opacity:1}100%{transform:translateY(-10px);opacity:.15}}
 .heatw{animation:rise 1.7s ease-in-out infinite}
@@ -103,7 +139,9 @@ header{position:relative}
   <button id="clear" class="dan">Tout enlever</button>
 </aside>
 <div id="sch" role="dialog" aria-modal="true" aria-labelledby="schT"><div class="box"><h2 id="schT">Le schéma de mon circuit</h2><div id="schS"></div><p id="schP"></p><button id="schX" class="pri">Fermer</button></div></div>
-<div id="bench"><div id="msg" role="status"></div><svg id="svg" viewBox="0 0 1120 656" preserveAspectRatio="xMidYMid meet" aria-label="Plan de travail">
+<div id="bench"><div id="msg" role="status"></div>
+<div id="rot" role="note">↻ Tourne le téléphone à l'horizontale pour avoir plus de place. <button id="rotx" aria-label="Fermer">OK</button></div>
+<div id="zoom"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="zreset" aria-label="Voir tout le plan" style="font-size:16px">⤢</button></div><svg id="svg" viewBox="0 0 1120 656" preserveAspectRatio="xMidYMid meet" aria-label="Plan de travail">
 <defs>
   <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#adadad"/></linearGradient>
   <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4519"/><stop offset=".35" stop-color="#d98a45"/><stop offset=".6" stop-color="#c06a2b"/><stop offset="1" stop-color="#7a3c15"/></linearGradient>
@@ -120,6 +158,7 @@ header{position:relative}
 </svg></div>
 </main>
 <script>
+const COARSE = matchMedia('(pointer:coarse)').matches;
 {
 const svg = document.getElementById('svg'), world = document.getElementById('world');
 const msgEl = document.getElementById('msg');
@@ -367,7 +406,7 @@ function pince(p, col, ce, ci, attached, tilt = 0) {
     <path d="M-12,-44 L-14,-82 Q0,-90 14,-82 L12,-44 Z" fill="${col}" stroke="#000" stroke-opacity=".4"/>
     <path d="M-12.5,-55 h25 M-13,-64 h26 M-13.5,-73 h27" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>
     <path d="M-7,-48 L-8,-82" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
-    <circle cx="0" cy="-40" r="40" fill="transparent"/></g>`;
+    <circle cx="0" cy="-40" r="${COARSE ? 58 : 40}" fill="transparent"/></g>`;
 }
 const CAB_LEN = 420; // longueur d'un câble croco (unités du plan de travail)
 function cabPath(w) {
@@ -401,7 +440,7 @@ function render() {
   }
   const showT = drag && drag.kind === 'end';
   if (showT) for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2"/>`); }
-  for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle data-act="term" data-term="${c.id}:${t.k}" cx="${p.x}" cy="${p.y}" r="17" fill="transparent" style="cursor:crosshair"/>`); }
+  for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle data-act="term" data-term="${c.id}:${t.k}" cx="${p.x}" cy="${p.y}" r="${COARSE ? 30 : 17}" fill="transparent" style="cursor:crosshair"/>`); }
   for (const w of S.cables) {
     const d = cabPath(w), selw = S.sel && S.sel.cab === w.id;
     if (w.bare) { out.push(`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="5" transform="translate(2,3)"/>
@@ -533,7 +572,7 @@ function scenario(v) {
 function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 const inBin = () => false;
 function nearestTerm(p, exclude, w, k) {
-  let best = null, bd = 34;
+  let best = null, bd = COARSE ? 56 : 34;
   for (const c of S.comps) for (const t of terms(c)) { const q = termPos(c, t), key = c.id + ':' + t.k; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd && key !== exclude) { bd = d; best = key; } }
   const me = 'w' + w.id + ':' + k;
   const loops = (key) => { for (let i = 0; i < 14 && key && key[0] === 'w'; i++) { if (key.startsWith('w' + w.id + ':')) return true; const e = endRef(key); key = e && e.term; } return false; };
@@ -542,13 +581,30 @@ function nearestTerm(p, exclude, w, k) {
     const q = endPos(v[kk]), tv = tiltOf(v[kk]) * Math.PI / 180;
     // distance au corps de la pince (de la pointe jusqu'au manche), dans son axe
     let dmin = Infinity; for (let i = 0; i <= 6; i++) { const L = i * 12, x = q.x + Math.sin(tv) * L, y = q.y - Math.cos(tv) * L; dmin = Math.min(dmin, Math.hypot(x - p.x, y - p.y)); }
-    const d = dmin * 0.8; if (d < Math.max(bd, 40)) { bd = d; best = key; }
+    const d = dmin * 0.8; if (d < Math.max(bd, COARSE ? 60 : 40)) { bd = d; best = key; }
   }
   return best;
 }
 let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+const VB0 = { x: 0, y: 0, w: 1120, h: 656 }; let VB = { ...VB0 };
+const setVB = () => { VB.w = Math.max(300, Math.min(1120, VB.w)); VB.h = VB.w * 656 / 1120; VB.x = Math.max(-60, Math.min(1180 - VB.w, VB.x)); VB.y = Math.max(-40, Math.min(696 - VB.h, VB.y)); svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`); };
+const zoomBy = (f, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2) => { const nw = Math.max(300, Math.min(1120, VB.w * f)), k = nw / VB.w; VB.x = cx - (cx - VB.x) * k; VB.y = cy - (cy - VB.y) * k; VB.w = nw; setVB(); };
+document.getElementById('zin').onclick = () => zoomBy(0.75);
+document.getElementById('zout').onclick = () => zoomBy(1 / 0.75);
+document.getElementById('zreset').onclick = () => { VB = { ...VB0 }; setVB(); };
+document.getElementById('rotx').onclick = () => { document.getElementById('rot').style.display = 'none'; };
+const PTRS = new Map(); let pinch = null;
+const scale = () => VB.w / svg.getBoundingClientRect().width;
+svg.addEventListener('pointerdown', (e) => { PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PTRS.size === 2) { const [a, b] = [...PTRS.values()]; const P = pt({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }); pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), w0: VB.w, c: P }; if (drag && drag.kind === 'pan') drag = null; } }, true);
+svg.addEventListener('pointermove', (e) => {
+  if (!PTRS.has(e.pointerId)) return; PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && PTRS.size === 2) { const [a, b] = [...PTRS.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) { const nw = pinch.w0 * pinch.d0 / d; zoomBy(nw / VB.w, pinch.c.x, pinch.c.y); } e.stopImmediatePropagation(); }
+}, true);
+const ptrUp = (e) => { PTRS.delete(e.pointerId); if (PTRS.size < 2) pinch = null; };
+svg.addEventListener('pointerup', ptrUp, true); svg.addEventListener('pointercancel', ptrUp, true);
 svg.addEventListener('pointerdown', (e) => {
-  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); return; }
+  if (pinch) return;
+  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (VB.w < 1119) { svg.setPointerCapture(e.pointerId); drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
   const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
   if (act === 'body' || act === 'bulb' || act === 'lever') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
   else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en); en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
@@ -557,7 +613,9 @@ svg.addEventListener('pointerdown', (e) => {
   render();
 });
 svg.addEventListener('pointermove', (e) => {
-  if (!drag) return; const p = pt(e);
+  if (!drag) return;
+  if (drag.kind === 'pan') { const k = scale(); VB.x = drag.vx - (e.clientX - drag.x0) * k; VB.y = drag.vy - (e.clientY - drag.y0) * k; setVB(); return; }
+  const p = pt(e);
   if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
   if (!drag.moved) return;
   if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(200, Math.min(640, p.y - drag.dy)); }
@@ -565,7 +623,7 @@ svg.addEventListener('pointermove', (e) => {
   later();
 });
 function endDrag(e) {
-  if (!drag) return; const d = drag; drag = null; const p = pt(e);
+  if (!drag) return; const d = drag; drag = null; if (d.kind === 'pan') return; const p = pt(e);
   if (d.kind === 'comp') {
     if (!d.moved) {
       if (d.act === 'bulb') d.c.vissee = !d.c.vissee;
