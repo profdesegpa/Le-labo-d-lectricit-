@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le labo d'électricité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE : un vrai coin de paillasse, calme et concret, pour des 5e SEGPA.
+   IDEA : la table de manipulation de la classe, vue de face, avec la boîte de matériel à côté.
+   PICTURE : le plan de travail gris occupe tout l'écran, le matériel y est dessiné en relief.
+   COLOUR and TYPE : gris paillasse, bleu cahier #1F5F99 pour les commandes, jaune lampe pour la lumière ; Atkinson Hyperlegible.
+   LAYOUT : boîte à matériel à gauche, paillasse à droite ; sous 800px la boîte passe au-dessus. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#14181c);--ink:light-dark(#18232d,#e6edf3);--panel:light-dark(#ffffff,#1f262d);--line:light-dark(#d5dbe1,#33404b);--blue:#1F5F99;--blue2:light-dark(#e7f1fb,#1d3346);--warn:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 8px 0 0;color:var(--blue);white-space:nowrap}
+.grow{flex:1}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--blue)}
+button:focus-visible,select:focus-visible{outline:3px solid #f2c200;outline-offset:2px}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.dan{color:var(--warn)}
+main{flex:1;display:flex;min-height:0}
+aside{width:250px;flex:none;overflow:auto;padding:12px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+aside h2{font-size:15px;margin:6px 0 0;color:var(--blue)}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.items button:disabled{opacity:.45;cursor:not-allowed}
+.items button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:15px;line-height:1.15}
+.items svg{width:74px;height:50px}
+#selbox{border:2px solid var(--blue);border-radius:12px;padding:10px;display:none;flex-direction:column;gap:8px;background:var(--blue2)}
+#selbox b{color:var(--blue)}
+#selbox .acts{display:flex;flex-wrap:wrap;gap:6px}
+#selbox button{font-size:15px;padding:6px 10px}
+.small{font-size:13px;opacity:.8}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}
+#bench{flex:1;position:relative;background:#b9b9b9}
+#bench svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#sch{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#sch .box{background:#fff;border-radius:18px;padding:18px 22px;max-width:760px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#sch h2{margin:0;color:var(--blue);font-size:24px}
+#schS{width:100%}#sch svg{width:100%;height:auto;max-height:62vh;display:block}
+#sch p{margin:0;font-weight:700;text-align:center}
+#gate{position:fixed;inset:0;z-index:10;background:#b9b9b9;display:flex;align-items:center;justify-content:center;padding:16px}
+#gate form{background:var(--panel);border-radius:18px;padding:28px 32px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#gate h2{margin:0;color:var(--blue);font-size:28px}
+#gate input{font:inherit;font-size:24px;text-align:center;letter-spacing:.08em;width:100%;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:6px 10px;background:var(--panel);color:var(--ink)}
+#gate input:focus-visible{outline:3px solid #f2c200;border-color:var(--blue)}
+#gate button{width:100%;font-size:20px}
+#gerr{color:var(--warn);font-weight:700;min-height:1.4em;margin:0}
+.badge{font-weight:700;background:var(--blue2);color:var(--blue);border-color:var(--blue)}
+.badge::after{content:" ▾"}
+header{position:relative}
+#menu{display:none;position:absolute;top:58px;left:14px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;flex-direction:column;gap:6px;min-width:280px}
+#menu.open{display:flex}
+#menu button{text-align:left;display:flex;justify-content:space-between;gap:12px}
+#menu button.cur{background:var(--blue);color:#fff}
+#menu .lock{font-size:13px;opacity:.75}
+#gback{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:36px}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#7a1d12;border:2px solid var(--warn);border-radius:12px;padding:8px 16px;font-weight:700;display:none;max-width:90%;text-align:center;z-index:2}
+@media(max-width:800px){main{flex-direction:column}aside{width:auto;max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}.items{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){.anim{display:none}.heatw{animation:none!important}}
+@keyframes rise{0%{transform:translateY(8px);opacity:.15}50%{opacity:1}100%{transform:translateY(-10px);opacity:.15}}
+.heatw{animation:rise 1.7s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-labelledby="gt"><form id="gform">
+  <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><circle cx="60" cy="56" r="50" fill="#fff3b0"/><circle cx="60" cy="50" r="26" fill="#ffe14d" stroke="#c99a00" stroke-width="3"/><rect x="48" y="74" width="24" height="18" rx="4" fill="#9aa0a6" stroke="#666" stroke-width="2"/><path d="M50,80 h20 M50,86 h20" stroke="#666" stroke-width="2"/><path d="M52,52 q4,-10 8,0 q4,10 8,0" stroke="#c0461b" stroke-width="3" fill="none"/></svg>
+  <h2 id="gt">Le labo d'électricité</h2>
+  <label for="code" id="glab">J'écris le code de la séance donné par mon professeur :</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="pri" type="submit">Entrer</button>
+  <p id="gerr" role="alert"></p>
+  <button type="button" id="gback" style="display:none">Revenir à ma séance</button>
+</form></div>
+<header>
+  <h1>Le labo d'électricité</h1>
+  <button id="seance" class="badge" aria-haspopup="true" aria-expanded="false"></button>
+  <div id="menu" role="menu"></div>
+  <select id="scen" aria-label="Situation"></select>
+  <button id="load" class="pri">Recommencer</button>
+  <span class="grow"></span>
+  <button id="schb">Schéma</button>
+  <button id="cur" aria-pressed="false">Sens du courant</button>
+  <button id="full">Plein écran</button>
+</header>
+<main>
+<aside>
+  <h2>Boîte à matériel</h2>
+  <div class="items" id="items"></div>
+  <div id="objbox" style="display:contents"><h2>Objets de la trousse</h2>
+  <select id="obj" aria-label="Objet à tester"></select>
+  <button id="addobj">Poser l'objet</button></div>
+  <div id="selbox"><b id="seltitle"></b><div class="acts" id="selacts"></div></div>
+  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
+  <label class="chk" id="profl"><input type="checkbox" id="prof"> Options enseignant</label>
+  <button id="clear" class="dan">Tout enlever</button>
+</aside>
+<div id="sch" role="dialog" aria-modal="true" aria-labelledby="schT"><div class="box"><h2 id="schT">Le schéma de mon circuit</h2><div id="schS"></div><p id="schP"></p><button id="schX" class="pri">Fermer</button></div></div>
+<div id="bench"><div id="msg" role="status"></div><svg id="svg" viewBox="0 0 1120 656" preserveAspectRatio="xMidYMid meet" aria-label="Plan de travail">
+<defs>
+  <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#adadad"/></linearGradient>
+  <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4519"/><stop offset=".35" stop-color="#d98a45"/><stop offset=".6" stop-color="#c06a2b"/><stop offset="1" stop-color="#7a3c15"/></linearGradient>
+  <linearGradient id="gBlack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111"/><stop offset=".4" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7a22"/><stop offset=".5" stop-color="#f1d77a"/><stop offset="1" stop-color="#a7852b"/></linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#a9adb1"/><stop offset="1" stop-color="#e2e4e6"/></linearGradient>
+  <linearGradient id="gMetalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9196"/><stop offset=".5" stop-color="#f4f5f6"/><stop offset="1" stop-color="#8d9196"/></linearGradient>
+  <radialGradient id="gGlass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#cfe6f2" stop-opacity=".6"/><stop offset="1" stop-color="#7fa8c0" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe866" stop-opacity=".95"/><stop offset=".6" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gHeat"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gMotor" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f5f5f5"/><stop offset=".6" stop-color="#9aa0a6"/><stop offset="1" stop-color="#5f656b"/></radialGradient>
+</defs>
+<g id="world"></g>
+</svg></div>
+</main>
+<script>
+{
+const svg = document.getElementById('svg'), world = document.getElementById('world');
+const msgEl = document.getElementById('msg');
+const COLORS = ['#d62f2f', '#222', '#2fa84f', '#e6c612', '#1e7bd6', '#e07a1f'];
+const OBJ = {
+  trombone: { n: 'Trombone', R: 0.05 }, gomme: { n: 'Gomme', R: Infinity },
+  regleM: { n: 'Règle en métal', R: 0.05 }, regleP: { n: 'Règle en plastique', R: Infinity },
+  crayonB: { n: 'Crayon à papier : le bois', R: Infinity }, crayonM: { n: 'Crayon à papier : la mine', R: 20 },
+  ciseauxL: { n: 'Ciseaux : la lame', R: 0.05 }, ciseauxM: { n: 'Ciseaux : le manche', R: Infinity },
+  feuille: { n: 'Feuille de papier', R: Infinity }, cle: { n: 'Clé', R: 0.05 }, piece: { n: 'Pièce de monnaie', R: 0.05 },
+  cuillere: { n: 'Cuillère en métal', R: 0.05 }, alu: { n: "Papier d'aluminium", R: 0.05 },
+  bouchon: { n: 'Bouchon en liège', R: Infinity }, elastique: { n: 'Élastique', R: Infinity },
+};
+const R_LAMP = 14, P_NOM = 0.875, P_BURN = 2.6, R_PILE = 1, R_WIRE = 0.01, R_MOT = 8;
+
+let S = { comps: [], cables: [], sel: null, cur: false, prof: false, id: 1, spawn: 0 };
+// ---------- Codes des séances (empreintes : les codes ne sont pas écrits en clair) ----------
+const SCN = { libre: 'Atelier libre', s2: 'La lampe de Léa', s3: 'Le moteur de Tom', s4: "L'interrupteur", s5: 'Le schéma et le sens du courant', s6: 'Conducteur ou isolant ?',
+  's7-1': 'Vieille lampe 1', 's7-2': 'Vieille lampe 2', 's7-3': 'Vieille lampe 3', 's7-4': 'Vieille lampe 4', 's7-d': 'Défi : lampe D', s8: 'Deux lampes, une pile', s9: 'Le court-circuit', s10: 'Le chalet : mon montage', 's10s-1': 'Version 1 (série) : panne 1', 's10s-2': 'Version 1 (série) : panne 2', 's10s-3': 'Version 1 (série) : panne 3', 's10s-4': 'Version 1 (série) : panne 4',
+  's10-1': 'Version 2 (dérivation) : panne 1', 's10-2': 'Version 2 (dérivation) : panne 2', 's10-3': 'Version 2 (dérivation) : panne 3', 's10-4': 'Version 2 (dérivation) : panne 4' };
+const ACCESS = {
+  709886672: { t: 'Séance 2', sc: ['s2'], it: { pile: 1, lampe: 1, cable: 4 } },
+  4178911509: { t: 'Séance 3', sc: ['s3'], it: { pile: 1, lampe: 1, moteur: 1, cable: 4 } },
+  2170793054: { t: 'Séance 4', sc: ['s4'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } },
+  1842624616: { t: 'Séance 5', sc: ['s5'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 }, cur: true },
+  2796100153: { t: 'Séance 6', sc: ['s6'], it: { pile: 1, lampe: 1, cable: 4 }, obj: true , cur: true },
+  847564176: { t: 'Séance 7', sc: ['s7-1', 's7-2', 's7-3', 's7-4', 's7-d'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } , cur: true },
+  1577413244: { t: 'Séance 8', sc: ['s8'], it: { pile: 1, lampe: 2, cable: 6 } , cur: true },
+  686155038: { t: 'Séance 9', sc: ['s9'], it: { pile: 1, lampe: 1, cable: 3 }, cur: true },
+  609685522: { t: 'Séance 10', sc: ['s10', 's10s-1', 's10s-2', 's10s-3', 's10s-4', 's10-1', 's10-2', 's10-3', 's10-4'], it: { pile: 1, lampe: 2, inter: 1, cable: 6 }, cur: true },
+  3364538678: { t: 'Enseignant', sc: Object.keys(SCN), it: { pile: 9, lampe: 9, inter: 9, moteur: 9, cable: 24 }, obj: true, prof: true , cur: true },
+};
+const ORDER = [709886672, 4178911509, 2170793054, 1842624616, 2796100153, 847564176, 1577413244, 686155038, 609685522];
+const UNLOCKED = new Set(); let WANT = null;
+function fnv(str) { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x >>> 0; }
+const norm = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+let ACC = null;
+const byId = (id) => S.comps.find((c) => c.id === id);
+const cabById = (id) => S.cables.find((c) => c.id === id);
+
+// ---------- Bornes (coordonnées locales) ----------
+function terms(c) {
+  if (c.type === 'pile') return c.flip ? [{ k: 'p', x: 30, y: -164 }, { k: 'n', x: -28, y: -182 }] : [{ k: 'p', x: -28, y: -164 }, { k: 'n', x: 30, y: -182 }];
+  if (c.type === 'lampe') return [{ k: 'a', x: -66, y: -26 }, { k: 'b', x: 84, y: -26 }];
+  if (c.type === 'inter' || c.type === 'moteur') return [{ k: 'a', x: -56, y: -26 }, { k: 'b', x: 74, y: -26 }];
+  if (c.type === 'objet') return objEnds(c.kind).map((p, i) => ({ k: 'e' + i, x: p[0], y: p[1] }));
+  return [];
+}
+function objEnds(k) {
+  return ({ trombone: [[-46, 0], [46, 0]], gomme: [[-50, -2], [50, -2]], regleM: [[-100, 0], [100, 0]], regleP: [[-100, 0], [100, 0]],
+    crayonB: [[-55, 0], [45, 0]], crayonM: [[-104, 0], [112, 0]], ciseauxL: [[30, -4], [100, -2]], ciseauxM: [[-78, -14], [-78, 16]],
+    feuille: [[-60, 0], [60, 0]], cle: [[-62, 0], [62, 0]], piece: [[-18, 0], [18, 0]], cuillere: [[-80, 0], [70, 0]],
+    alu: [[-50, 0], [50, 0]], bouchon: [[-26, 0], [26, 0]], elastique: [[-44, 0], [44, 0]] })[k];
+}
+const termPos = (c, t) => ({ x: c.x + t.x, y: c.y + t.y });
+const PIN_OFF = { x: 7, y: -22 }; // une pince accrochée sur une autre pince mord le côté de ses mâchoires
+function endRef(key) { if (key[0] !== 'w') return null; const [id, k] = key.slice(1).split(':'); const w = cabById(+id); return w ? w[k] : null; }
+let depthGuard = 0;
+const CLIP_ANG = 78; // une pince accrochée bout à bout mord la mâchoire de l'autre, presque à l'horizontale
+function termByKey(key, side = 1) {
+  if (key[0] === 'w') { const e = endRef(key); if (!e || depthGuard > 12) return null; depthGuard++; const q = endPos(e); depthGuard--; return { x: q.x + side * 9, y: q.y - 16 }; }
+  const [id, k] = key.split(':'); const c = byId(+id); if (!c) return null;
+  const t = terms(c).find((u) => u.k === k); return t ? termPos(c, t) : null;
+}
+function endPos(e) { if (e.term) { const p = termByKey(e.term, e.side || 1); if (p) return p; } return { x: e.x, y: e.y }; }
+const clipped = (e) => !!(e.term && e.term[0] === 'w');
+const tiltOf = (e) => (clipped(e) ? (e.side || 1) * CLIP_ANG : 0);
+// la pince accrochée se tourne du côté où part son câble
+function updateSides() {
+  for (let pass = 0; pass < 2; pass++) for (const w of S.cables) for (const [k, o] of [['a', 'b'], ['b', 'a']]) {
+    const e = w[k]; if (!clipped(e)) continue; const h = endRef(e.term); if (!h) continue;
+    const q = endPos(h), r = endPos(w[o]); e.side = r.x >= q.x ? 1 : -1;
+  }
+}
+
+// ---------- Calcul électrique (analyse nodale) ----------
+let RES = { cab: {}, lamp: {}, mot: {}, pile: {} };
+function solve() {
+  const idx = new Map(); let n = 0;
+  const node = (key) => { if (!idx.has(key)) idx.set(key, ++n); return idx.get(key); };
+  const Rs = [], Vs = [];
+  for (const c of S.comps) {
+    const T = (k) => node(c.id + ':' + k);
+    if (c.type === 'pile') {
+      const ip = node(c.id + ':ip'), inn = node(c.id + ':in');
+      Vs.push([ip, inn, c.usee ? 0 : 4.5, c.id]);
+      if (!c.scotchP) Rs.push([ip, T('p'), R_PILE, 'pile', c.id]);
+      if (!c.scotchN) Rs.push([inn, T('n'), 0.001, 'x']);
+      T('p'); T('n');
+    } else if (c.type === 'lampe') { if (c.vissee && !c.grillee) Rs.push([T('a'), T('b'), R_LAMP, 'lamp', c.id]); }
+    else if (c.type === 'inter') { if (c.ferme) Rs.push([T('a'), T('b'), R_WIRE, 'x']); }
+    else if (c.type === 'moteur') Rs.push([T('a'), T('b'), R_MOT, 'mot', c.id]);
+    else if (c.type === 'objet') { const R = OBJ[c.kind].R; if (isFinite(R)) Rs.push([T('e0'), T('e1'), R, 'x']); }
+  }
+  const valid = (key) => (key[0] === 'w' ? !!endRef(key) : !!byId(+key.split(':')[0]));
+  for (const w of S.cables) {
+    const na = node('w' + w.id + ':a'), nb = node('w' + w.id + ':b');
+    Rs.push([na, nb, R_WIRE, 'cab', w.id]);
+    if (w.a.term && valid(w.a.term)) Rs.push([na, node(w.a.term), 0.001, 'x']);
+    if (w.b.term && valid(w.b.term)) Rs.push([nb, node(w.b.term), 0.001, 'x']);
+  }
+  const m = Vs.length, N = n + m;
+  const A = Array.from({ length: N }, () => new Float64Array(N + 1));
+  const g = (i, j, G) => { if (i) A[i - 1][i - 1] += G; if (j) A[j - 1][j - 1] += G; if (i && j) { A[i - 1][j - 1] -= G; A[j - 1][i - 1] -= G; } };
+  for (let i = 1; i <= n; i++) A[i - 1][i - 1] += 1e-9;
+  for (const [i, j, R] of Rs) g(i, j, 1 / R);
+  Vs.forEach(([p, q, E], k) => { const r = n + k; A[p - 1][r] += 1; A[q - 1][r] -= 1; A[r][p - 1] += 1; A[r][q - 1] -= 1; A[r][N] = E; });
+  for (let col = 0; col < N; col++) {
+    let piv = col; for (let r = col + 1; r < N; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+    if (Math.abs(A[piv][col]) < 1e-15) continue;
+    [A[col], A[piv]] = [A[piv], A[col]];
+    for (let r = 0; r < N; r++) if (r !== col) { const f = A[r][col] / A[col][col]; if (f) for (let k = col; k <= N; k++) A[r][k] -= f * A[col][k]; }
+  }
+  const X = A.map((row, i) => (Math.abs(row[i]) > 1e-15 ? row[N] / row[i] : 0));
+  const V = (i) => (i ? X[i - 1] : 0);
+  RES = { cab: {}, lamp: {}, mot: {}, pile: {} };
+  for (const [i, j, R, kind, id] of Rs) {
+    const I = (V(i) - V(j)) / R;
+    if (kind === 'cab') RES.cab[id] = I; else if (kind === 'lamp') RES.lamp[id] = I * I * R;
+    else if (kind === 'mot') RES.mot[id] = I; else if (kind === 'pile') RES.pile[id] = Math.abs(I);
+  }
+  let burnt = false;
+  for (const c of S.comps) if (c.type === 'lampe' && (RES.lamp[c.id] || 0) > P_BURN) { c.grillee = true; burnt = true; }
+  if (burnt) { flash('Clac ! La lampe a grillé : il y avait trop de courant.'); return solve(); }
+}
+
+// ---------- Dessins ----------
+function socle(w) {
+  return `<polygon points="${-w / 2},0 ${-w / 2 + 18},-16 ${w / 2 + 18},-16 ${w / 2},0" fill="#d2d2d2"/>
+  <polygon points="${w / 2},0 ${w / 2 + 18},-16 ${w / 2 + 18},18 ${w / 2},34" fill="#6f6f6f"/>
+  <rect x="${-w / 2}" y="0" width="${w}" height="34" fill="#a3a3a3"/><rect x="${-w / 2}" y="0" width="${w}" height="3" fill="#bdbdbd"/>`;
+}
+function borne(x) {
+  return `<rect x="${x - 11}" y="-26" width="22" height="16" fill="#151515"/><ellipse cx="${x}" cy="-10" rx="11" ry="4" fill="#151515"/>
+  <ellipse cx="${x}" cy="-26" rx="11" ry="4.5" fill="#4a4a4a"/><ellipse cx="${x}" cy="-26" rx="4" ry="1.8" fill="#000"/>`;
+}
+function drawPile(c) {
+  const heat = (RES.pile[c.id] || 0) > 2;
+  const xP = c.flip ? 30 : -28, xN = c.flip ? -28 : 30;
+  const lam = (x, h) => `<path d="M${x - 6},-136 h12 v${-h + 6} q0,-6 -6,-6 q-6,0 -6,6 z" fill="url(#gBrass)" stroke="#7a5c12" stroke-width="1"/>`;
+  // borne sale et rouillée : croûte brun-orange qui empêche le contact
+  const tape = (x, y) => `<g><path d="M${x - 9},${y - 8} q5,-5 10,-1 q6,-4 9,2 q3,6 -1,10 q2,6 -5,8 q-5,4 -10,0 q-6,1 -6,-6 q-4,-6 3,-13 z" fill="#8a4a1c" stroke="#5e2e0d" stroke-width="1.2"/>
+    <circle cx="${x - 3}" cy="${y - 2}" r="2.6" fill="#c2662a"/><circle cx="${x + 4}" cy="${y + 3}" r="2" fill="#b0581f"/><circle cx="${x + 2}" cy="${y - 5}" r="1.6" fill="#d9813e"/><circle cx="${x - 5}" cy="${y + 5}" r="1.5" fill="#6b3512"/></g>`;
+  return `${heat ? '<ellipse cx="0" cy="-70" rx="120" ry="110" fill="url(#gHeat)"/>' : ''}
+  <ellipse cx="8" cy="4" rx="78" ry="8" fill="#000" opacity=".18"/>
+  <polygon points="60,-130 74,-142 74,-12 60,0" fill="#2a2a2a"/><polygon points="60,-130 74,-142 74,-90 60,-78" fill="#6b3511"/>
+  <polygon points="-60,-130 -46,-142 74,-142 60,-130" fill="#b9682d"/>
+  <rect x="-60" y="-130" width="120" height="52" fill="url(#gCopper)"/><rect x="-60" y="-78" width="120" height="78" fill="url(#gBlack)"/>
+  <rect x="-48" y="-68" width="96" height="58" rx="6" fill="#101010" stroke="#2b2b2b"/>
+  <text x="0" y="-44" text-anchor="middle" font-size="20" font-weight="700" fill="#f3c24b">pile</text>
+  <text x="0" y="-20" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">4,5 V</text>
+  <text x="${xP}" y="-104" text-anchor="middle" font-size="22" font-weight="700" fill="#2a1406">+</text>
+  <text x="${xN}" y="-104" text-anchor="middle" font-size="24" font-weight="700" fill="#2a1406">−</text>
+  ${lam(xP, 34)}${lam(xN, 52)}
+  ${c.scotchP ? tape(xP, -158) : ''}${c.scotchN ? tape(xN, -176) : ''}
+  ${heat ? '<g class="anim" stroke="#ff5a2a" stroke-width="3" fill="none" opacity=".8"><path d="M-30,-200 q8,-10 0,-20 q-8,-10 0,-20"/><path d="M0,-205 q8,-10 0,-20 q-8,-10 0,-20"/><path d="M30,-215 q8,-10 0,-20 q-8,-10 0,-20"/></g>' : ''}`;
+}
+const heatLevel = (c) => ((c.temp || 0) < 0.35 ? 0 : (c.temp || 0) < 0.7 ? 1 : 2);
+function drawLampe(c) {
+  const P = RES.lamp[c.id] || 0, b = Math.min(1.25, P / P_NOM);
+  // éclat perçu : une lampe qui reçoit peu de puissance (en série) brille nettement moins
+  const v = Math.pow(b, 1.8);
+  const on = b > 0.06, fil = !on ? '#555' : v < 0.12 ? '#a8401a' : v < 0.35 ? '#e0702a' : v < 0.7 ? '#ffb04a' : '#fff6c8';
+  const bulb = `<g ${c.vissee ? '' : 'transform="translate(0,-10) rotate(-14 9 -30)"'}>
+    <rect x="-3" y="-34" width="24" height="18" rx="3" fill="url(#gMetalH)" stroke="#666"/>
+    <path d="M-3,-30 h24 M-3,-25 h24 M-3,-20 h24" stroke="#777" stroke-width="1"/>
+    ${on ? `<circle cx="9" cy="-66" r="${30 + 90 * v}" fill="url(#gGlow)" opacity="${Math.min(1, 0.08 + 0.95 * v)}"/>` : ''}
+    <circle cx="9" cy="-66" r="30" fill="${on ? (v > 0.5 ? '#fff8cf' : v > 0.15 ? '#f1d6a0' : '#d9c6a4') : 'url(#gGlass)'}" fill-opacity="${on ? 0.65 + 0.3 * Math.min(1, v) : 1}" stroke="#7d97a6" stroke-width="1.5"/>
+    <path d="M3,-36 L1,-66 M15,-36 L17,-66" stroke="#666" stroke-width="1.5" fill="none"/>
+    ${c.grillee ? `<path d="M1,-66 q3,-6 6,0 q2,4 3,-2 M12,-64 q2,-6 5,-2" stroke="#444" stroke-width="2" fill="none"/>`
+      : `<path d="M1,-66 q2,-7 4,0 q2,7 4,0 q2,-7 4,0 q2,7 4,0" stroke="${fil}" stroke-width="${on ? 2.6 : 2}" fill="none"/>`}
+    ${c.grillee ? '<circle cx="9" cy="-66" r="29" fill="#555" opacity=".25"/>' : ''}
+    <ellipse cx="-2" cy="-80" rx="7" ry="10" fill="#fff" opacity=".55" transform="rotate(25 -2 -80)"/>
+    <rect data-act="bulb" data-id="${c.id}" x="-24" y="-100" width="66" height="84" fill="transparent" style="cursor:pointer"/>
+  </g>`;
+  // la lampe qui brille longtemps chauffe : ondes de chaleur au-dessus de l'ampoule
+  const lv = heatLevel(c), wave = (x) => `<path d="M${x},-108 q7,-9 0,-18 q-7,-9 0,-18"/>`;
+  const heat = lv ? `<g class="heatw" stroke="${lv > 1 ? '#ff5a2a' : '#ffa04a'}" stroke-width="${lv > 1 ? 3 : 2.2}" fill="none" stroke-linecap="round" opacity="${lv > 1 ? 0.85 : 0.6}">${lv > 1 ? wave(-12) + wave(9) + wave(30) : wave(-2) + wave(20)}</g>` : '';
+  return `<ellipse cx="9" cy="38" rx="118" ry="7" fill="#000" opacity=".15"/>${socle(200)}${borne(-66)}${borne(84)}
+    <ellipse cx="9" cy="-16" rx="18" ry="5" fill="#333"/>${bulb}${heat}`;
+}
+function drawInter(c) {
+  const ang = c.ferme ? -3 : -34;
+  return `<ellipse cx="9" cy="38" rx="98" ry="7" fill="#000" opacity=".15"/>${socle(170)}${borne(-56)}${borne(74)}
+    <rect x="-36" y="-30" width="14" height="16" fill="#555"/><rect x="58" y="-24" width="20" height="10" fill="#555"/>
+    <path d="M60,-24 h16 l2,-8 h-20 z" fill="url(#gBrass)" stroke="#7a5c12"/>
+    <g transform="rotate(${ang} -29 -30)">
+      <rect x="-32" y="-34" width="108" height="8" rx="3" fill="url(#gMetal)" stroke="#6b6f73"/>
+      <rect x="64" y="-42" width="22" height="16" rx="5" fill="#1d1d1d"/>
+      <rect data-act="lever" data-id="${c.id}" x="-30" y="-56" width="124" height="44" fill="transparent" style="cursor:pointer"/>
+    </g>
+    <circle cx="-29" cy="-30" r="5" fill="#333"/>`;
+}
+function drawMoteur(c) {
+  return `<ellipse cx="9" cy="38" rx="98" ry="7" fill="#000" opacity=".15"/>${socle(170)}${borne(-56)}${borne(74)}
+    <rect x="-14" y="-36" width="46" height="22" fill="#5d6166"/>
+    <circle cx="9" cy="-74" r="36" fill="url(#gMotor)" stroke="#4d5257" stroke-width="2"/>
+    <text x="9" y="-64" text-anchor="middle" font-size="26" font-weight="700" fill="#3c4146">M</text>
+    <g id="rot-${c.id}" transform="rotate(${c.ang || 0} 9 -74)">
+      <path d="M9,-74 L4,-128 Q9,-136 14,-128 Z M9,-74 L55,-49 Q55,-39 46,-41 Z M9,-74 L-37,-47 Q-41,-56 -32,-60 Z" fill="#d93a2b" stroke="#8c1f15" stroke-width="1.5"/>
+      <circle cx="9" cy="-74" r="7" fill="#222"/>
+    </g>`;
+}
+function drawObj(c) {
+  const k = c.kind; let g = '';
+  if (k === 'trombone') g = `<path d="M-46,0 h78 a10,10 0 0 0 0,-20 h-74 a8,8 0 0 0 0,16 h66 a6,6 0 0 0 0,-12 h-56" fill="none" stroke="url(#gMetal)" stroke-width="4" stroke-linecap="round"/><path d="M-46,0 h78 a10,10 0 0 0 0,-20 h-74 a8,8 0 0 0 0,16 h66 a6,6 0 0 0 0,-12 h-56" fill="none" stroke="#7d8287" stroke-width="1"/>`;
+  else if (k === 'gomme') g = `<rect x="-60" y="-20" width="120" height="40" rx="5" fill="#fafafa" stroke="#999"/><rect x="-10" y="-21" width="70" height="42" rx="3" fill="#2f7fd1"/><text x="25" y="6" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">GOMME</text>`;
+  else if (k === 'regleM' || k === 'regleP') {
+    const t = Array.from({ length: 21 }, (_, i) => `<path d="M${-100 + i * 10},-13 v${i % 5 ? 6 : 11}" stroke="${k === 'regleM' ? '#444' : '#1d4e7a'}" stroke-width="1.2"/>`).join('');
+    g = `<rect x="-110" y="-13" width="220" height="28" rx="2" fill="${k === 'regleM' ? 'url(#gMetal)' : '#8cc4ef'}" fill-opacity="${k === 'regleM' ? 1 : 0.6}" stroke="${k === 'regleM' ? '#6b6f73' : '#3f86c4'}"/>${t}`;
+  } else if (k === 'crayonB' || k === 'crayonM') g = `<rect x="-110" y="-9" width="6" height="18" fill="#333"/><rect x="-104" y="-9" width="180" height="18" fill="#f2c320" stroke="#a9860f"/>
+    <path d="M-104,-3 h180 M-104,3 h180" stroke="#d9a90c"/><path d="M76,-9 L106,0 L76,9 Z" fill="#e8c697" stroke="#a9860f"/><path d="M98,-2.5 L114,0 L98,2.5 Z" fill="#2b2b2b"/>
+    <ellipse cx="-110" cy="0" rx="2" ry="9" fill="#e8c697"/><circle cx="-110" cy="0" r="3" fill="#2b2b2b"/>`;
+  else if (k === 'ciseauxL' || k === 'ciseauxM') g = `<path d="M10,-6 L104,-2 L10,4 Z" fill="url(#gMetal)" stroke="#6b6f73"/><path d="M10,6 L96,10 L10,12 Z" fill="url(#gMetal)" stroke="#6b6f73"/>
+    <path d="M10,-6 C-20,-8 -40,-14 -60,-14 M10,10 C-20,12 -40,16 -60,16" stroke="#d92f2f" stroke-width="8" fill="none"/>
+    <ellipse cx="-76" cy="-14" rx="18" ry="12" fill="none" stroke="#d92f2f" stroke-width="8"/><ellipse cx="-76" cy="16" rx="18" ry="12" fill="none" stroke="#d92f2f" stroke-width="8"/><circle cx="10" cy="2" r="4" fill="#555"/>`;
+  else if (k === 'feuille') g = `<g transform="rotate(-4)"><rect x="-75" y="-48" width="150" height="96" fill="#fff" stroke="#bbb"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M-65,${-34 + i * 14} h130" stroke="#9cc3e6"/>`).join('')}<path d="M-55,-48 v96" stroke="#e78" /></g>`;
+  else if (k === 'cle') g = `<circle cx="-50" cy="0" r="16" fill="url(#gBrass)" stroke="#7a5c12"/><circle cx="-50" cy="0" r="6" fill="#b9b9b9"/><path d="M-34,-5 h96 v10 h-12 v8 h-8 v-8 h-8 v6 h-8 v-6 h-60 z" fill="url(#gBrass)" stroke="#7a5c12"/>`;
+  else if (k === 'piece') g = `<circle cx="0" cy="0" r="30" fill="url(#gBrass)" stroke="#7a5c12" stroke-width="2"/><circle cx="0" cy="0" r="22" fill="none" stroke="#a7852b"/><text x="0" y="7" text-anchor="middle" font-size="18" font-weight="700" fill="#7a5c12">1 €</text>`;
+  else if (k === 'cuillere') g = `<ellipse cx="62" cy="0" rx="30" ry="18" fill="url(#gMetal)" stroke="#6b6f73"/><path d="M-86,-4 C-20,-6 10,-3 34,-2 L34,2 C10,3 -20,6 -86,4 Z" fill="url(#gMetal)" stroke="#6b6f73"/>`;
+  else if (k === 'alu') g = `<path d="M-62,-30 L-20,-40 L30,-28 L64,-36 L58,30 L10,38 L-40,26 L-66,34 Z" fill="url(#gMetal)" stroke="#8d9196"/><path d="M-40,-20 L0,10 L40,-14 M-30,20 L20,-6" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+  else if (k === 'bouchon') g = `<path d="M-30,-22 h60 l-4,44 h-52 z" fill="#c8955b" stroke="#8a5f2c"/>${[[-16, -8], [6, 4], [-4, 12], [14, -12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#8a5f2c"/>`).join('')}`;
+  else if (k === 'elastique') g = `<ellipse cx="0" cy="0" rx="46" ry="16" fill="none" stroke="#e0475a" stroke-width="5"/>`;
+  const ends = objEnds(k).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#1F5F99" stroke-width="2" stroke-dasharray="3 2"/>`).join('');
+  return `<g>${g}</g>${ends}<text x="0" y="${k === 'feuille' ? 68 : 46}" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2b2b">${OBJ[k].n}</text>`;
+}
+function bbox(c) {
+  if (c.type === 'pile') return [-66, -190, 146, 196];
+  if (c.type === 'lampe') return [-104, -104, 230, 142];
+  if (c.type === 'objet') return [-120, -55, 240, 115];
+  return [-90, -116, 196, 154];
+}
+function pince(p, col, ce, ci, attached, tilt = 0) {
+  // pince crocodile, mâchoires vers le bas : la pointe est le point de contact
+  const o = attached ? 0 : 4; // mâchoires entrouvertes quand la pince est libre
+  const zig = (sx) => { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, x = sx * (2 + (o + 1 - 2) * t), y = -36 + 34 * t; pts.push(`${x + (i % 2 ? -sx * 3 : 0)},${y}`); } return pts.join(' '); };
+  return `<g data-act="end" data-cab="${ci}" data-end="${ce}" style="cursor:grab" transform="translate(${p.x},${p.y}) rotate(${tilt}) scale(0.8)">
+    <path d="M-9,-40 C-20,-44 -25,-52 -26,-63 L-19,-64 C-18,-55 -14,-49 -6,-45 Z" fill="url(#gMetalH)" stroke="#5d6166"/>
+    <path d="M9,-40 C20,-44 25,-52 26,-63 L19,-64 C18,-55 14,-49 6,-45 Z" fill="url(#gMetalH)" stroke="#5d6166"/>
+    <path d="M-12,-37 L${-3 - o},1 L${-1 - o},-1 L-2,-37 Z" fill="url(#gMetalH)" stroke="#5d6166"/>
+    <path d="M12,-37 L${3 + o},1 L${1 + o},-1 L2,-37 Z" fill="url(#gMetalH)" stroke="#5d6166"/>
+    <polyline points="${zig(-1)}" fill="none" stroke="#3f4347" stroke-width="1.1" stroke-linejoin="miter"/>
+    <polyline points="${zig(1)}" fill="none" stroke="#3f4347" stroke-width="1.1" stroke-linejoin="miter"/>
+    <rect x="-13" y="-44" width="26" height="8" rx="2" fill="#9a9ea3" stroke="#5d6166"/><circle cx="0" cy="-40" r="2.4" fill="#3f4347"/>
+    <path d="M-12,-44 L-14,-82 Q0,-90 14,-82 L12,-44 Z" fill="${col}" stroke="#000" stroke-opacity=".4"/>
+    <path d="M-12.5,-55 h25 M-13,-64 h26 M-13.5,-73 h27" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>
+    <path d="M-7,-48 L-8,-82" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+    <circle cx="0" cy="-40" r="40" fill="transparent"/></g>`;
+}
+const CAB_LEN = 420; // longueur d'un câble croco (unités du plan de travail)
+function cabPath(w) {
+  const ax = (e) => { const t = tiltOf(e) * Math.PI / 180; return { x: Math.sin(t), y: -Math.cos(t) }; };
+  const A = endPos(w.a), B = endPos(w.b), ua = ax(w.a), ub = ax(w.b);
+  const a = { x: A.x + 69 * ua.x, y: A.y + 69 * ua.y }, b = { x: B.x + 69 * ub.x, y: B.y + 69 * ub.y };
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  const LEN = w.len ? Math.max(w.len, d) : CAB_LEN, sag = Math.max(w.len ? 10 : 18, Math.min(170, Math.sqrt(Math.max(LEN * LEN - d * d, 0)) * 0.42));
+  const t = d > 1 ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 1, y: 0 };
+  const m = { x: (a.x + b.x) / 2, y: w.lift ? Math.min(a.y, b.y) - w.lift : Math.max(a.y, b.y) * 0.35 + (a.y + b.y) / 2 * 0.65 + sag };
+  const k = 34 + Math.min(60, d * 0.12), h = 18 + d * 0.22;
+  return `M${a.x},${a.y} C${a.x + ua.x * k},${a.y + ua.y * k} ${m.x - t.x * h},${m.y - t.y * h * 0.3} ${m.x},${m.y} S${b.x + ub.x * k},${b.y + ub.y * k} ${b.x},${b.y}`;
+}
+
+let drag = null;
+function render() {
+  updateSides();
+  const out = [];
+  out.push(`<rect x="-200" y="-200" width="1800" height="1220" fill="url(#gBench)"/>`);
+  const comps = [...S.comps].sort((p, q) => p.y - q.y);
+  for (const c of comps) {
+    const body = c.type === 'pile' ? drawPile(c) : c.type === 'lampe' ? drawLampe(c) : c.type === 'inter' ? drawInter(c) : c.type === 'moteur' ? drawMoteur(c) : drawObj(c);
+    const [bx, by, bw, bh] = bbox(c);
+    const sel = S.sel && S.sel.comp === c.id ? `<rect x="${bx - 6}" y="${by - 6}" width="${bw + 12}" height="${bh + 12}" rx="12" fill="none" stroke="#1F5F99" stroke-width="3" stroke-dasharray="8 6"/>` : '';
+    out.push(`<g transform="translate(${c.x},${c.y})"><rect data-act="body" data-id="${c.id}" x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="transparent" style="cursor:move"/>${sel}<g style="pointer-events:none">${body}</g></g>`);
+  }
+  // zones cliquables de l'ampoule et du levier, par-dessus
+  for (const c of comps) {
+    if (c.type === 'lampe') out.push(`<g transform="translate(${c.x},${c.y})"><g ${c.vissee ? '' : 'transform="translate(0,-10) rotate(-14 9 -30)"'}><rect data-act="bulb" data-id="${c.id}" x="-24" y="-100" width="66" height="84" fill="transparent" style="cursor:pointer"/></g></g>`);
+    if (c.type === 'inter') out.push(`<g transform="translate(${c.x},${c.y}) rotate(${c.ferme ? -3 : -34} -29 -30)"><rect data-act="lever" data-id="${c.id}" x="-12" y="-56" width="106" height="44" fill="transparent" style="cursor:pointer"/></g>`);
+  }
+  const showT = drag && drag.kind === 'end';
+  if (showT) for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2"/>`); }
+  for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle data-act="term" data-term="${c.id}:${t.k}" cx="${p.x}" cy="${p.y}" r="17" fill="transparent" style="cursor:crosshair"/>`); }
+  for (const w of S.cables) {
+    const d = cabPath(w), selw = S.sel && S.sel.cab === w.id;
+    if (w.bare) { out.push(`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="5" transform="translate(2,3)"/>
+      <path d="${d}" fill="none" stroke="#9a5a22" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#e8a060" stroke-width="2.4" stroke-dasharray="7 3" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#ffe0b8" stroke-width="1" stroke-opacity=".9" transform="translate(-0.8,-0.8)"/>
+      ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`); continue; }
+    out.push(`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="9"/>
+      <path d="${d}" fill="none" stroke="${w.color}" stroke-width="6" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" transform="translate(-1.5,-1.5)"/>
+      ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>
+      ${S.cur && Math.abs(RES.cab[w.id] || 0) > 0.004 ? `<path id="cur-${w.id}" d="${d}" fill="none" stroke="none" style="pointer-events:none"/>` : ''}`);
+  }
+  const depth = (e, n = 0) => (e.term && e.term[0] === 'w' && n < 12 ? 1 + depth(endRef(e.term) || {}, n + 1) : 0);
+  const pins = [];
+  for (const w of S.cables) for (const k of ['a', 'b']) pins.push([depth(w[k]), w, k]);
+  pins.sort((p, q) => p[0] - q[0]).forEach(([dp, w, k]) => out.push(pince(endPos(w[k]), w.bare ? '#a7adb2' : w.color, k, w.id, !!w[k].term, tiltOf(w[k]))));
+  if (S.cur) for (const w of S.cables) if (Math.abs(RES.cab[w.id] || 0) > 0.004) out.push(`<g id="arr-${w.id}" style="pointer-events:none"></g>`);
+  if (showT) for (const w of S.cables) for (const k of ['a', 'b']) if (w !== drag.w) { const q = endPos(w[k]); out.push(`<circle cx="${q.x}" cy="${q.y - 14}" r="12" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2" style="pointer-events:none"/>`); }
+  world.innerHTML = out.join('');
+  renderSel();
+}
+
+// ---------- Panneau de l'élément choisi ----------
+const selbox = document.getElementById('selbox'), seltitle = document.getElementById('seltitle'), selacts = document.getElementById('selacts');
+function renderSel() {
+  if (!S.sel) { selbox.style.display = 'none'; return; }
+  const acts = []; let title = '';
+  if (S.sel.cab) {
+    const w = cabById(S.sel.cab); if (!w) { S.sel = null; selbox.style.display = 'none'; return; }
+    title = 'Câble'; acts.push(['Changer de couleur', () => { w.color = COLORS[(COLORS.indexOf(w.color) + 1) % COLORS.length]; }], ['Débrancher', () => { for (const e of [w.a, w.b]) if (e.term) { const p = endPos(e); e.term = null; e.x = p.x + 10; e.y = p.y + 30; } }]);
+  } else {
+    const c = byId(S.sel.comp); if (!c) { S.sel = null; selbox.style.display = 'none'; return; }
+    if (c.type === 'pile') {
+      title = 'Pile 4,5 V';
+      if (c.scotchP || c.scotchN) acts.push(['Nettoyer la borne', () => { c.scotchP = c.scotchN = false; flash('La borne est propre : le métal touche à nouveau la pince.', 2500); }]);
+      acts.push(['Tourner la pile', () => { c.flip = !c.flip; const sw = { p: 'n', n: 'p' }; for (const w of S.cables) for (const e of [w.a, w.b]) if (e.term && e.term[0] !== 'w') { const [id, k] = e.term.split(':'); if (+id === c.id) e.term = id + ':' + sw[k]; } }], ['Changer la pile', () => { c.usee = false; c.heat = 0; }]);
+      if (S.prof) acts.push(['Salir la borne +', () => { c.scotchP = !c.scotchP; }], ['Salir la borne −', () => { c.scotchN = !c.scotchN; }], ['Pile usée', () => { c.usee = true; }]);
+    } else if (c.type === 'lampe') {
+      title = 'Lampe sur socle';
+      acts.push(['Toucher la lampe', () => { const t = c.temp || 0; flash(t < 0.15 ? 'La lampe est froide.' : t < 0.45 ? 'La lampe est tiède : elle commence à chauffer.' : t < 0.75 ? 'La lampe est chaude ! Quand elle brille longtemps, elle chauffe.' : 'Aïe ! La lampe est très chaude : je ne la touche pas.', 3500); }],
+        [c.vissee ? 'Dévisser la lampe' : 'Visser la lampe', () => { c.vissee = !c.vissee; }], ['Changer la lampe', () => { c.grillee = false; c.vissee = true; c.temp = 0; }]);
+      if (S.prof) acts.push(['Lampe grillée', () => { c.grillee = true; }]);
+    } else if (c.type === 'inter') { title = 'Interrupteur'; acts.push([c.ferme ? "Ouvrir l'interrupteur" : "Fermer l'interrupteur", () => { c.ferme = !c.ferme; }]); }
+    else if (c.type === 'moteur') title = 'Moteur';
+    else title = OBJ[c.kind].n;
+  }
+  acts.push(['Ranger dans la boîte', () => remove(S.sel)]);
+  seltitle.textContent = title;
+  selacts.innerHTML = acts.map((a, i) => `<button data-i="${i}" ${a[0] === 'Ranger dans la boîte' ? 'class="dan"' : ''}>${a[0]}</button>`).join('');
+  selacts.querySelectorAll('button').forEach((b) => (b.onclick = () => { acts[+b.dataset.i][1](); update(); }));
+  selbox.style.display = 'flex';
+}
+function freeRefs(prefix) { for (const v of S.cables) for (const e of [v.a, v.b]) if (e.term && e.term.startsWith(prefix)) { const q = endPos(e); e.term = null; e.x = q.x + 6; e.y = q.y + 30; } }
+function remove(sel) {
+  if (sel.cab) { freeRefs('w' + sel.cab + ':'); S.cables = S.cables.filter((w) => w.id !== sel.cab); }
+  else {
+    const c = byId(sel.comp);
+    for (const w of S.cables) for (const e of [w.a, w.b]) if (e.term && +e.term.split(':')[0] === sel.comp) { const p = termByKey(e.term); e.term = null; e.x = p.x; e.y = p.y + 40; }
+    S.comps = S.comps.filter((x) => x !== c);
+  }
+  S.sel = null;
+}
+function update() { solve(); render(); palette(); }
+
+let msgT = 0;
+function flash(t, ms = 3500) { msgEl.textContent = t; msgEl.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(() => { msgEl.style.display = 'none'; }, ms); }
+
+// ---------- Ajout d'éléments ----------
+const SPOTS = [[200, 390], [500, 420], [330, 600], [680, 600], [450, 250], [200, 250], [700, 300], [560, 500]];
+function freeSpot() { const s = SPOTS[S.spawn % SPOTS.length]; S.spawn++; return { x: s[0] + ((S.spawn / SPOTS.length) | 0) * 24, y: s[1] }; }
+function add(type, props = {}, at) {
+  const p = at || freeSpot();
+  const c = Object.assign({ id: S.id++, type, x: p.x, y: p.y }, type === 'lampe' ? { vissee: true, grillee: false } : type === 'inter' ? { ferme: false } : type === 'pile' ? { usee: false, scotchP: false, scotchN: false, heat: 0 } : {}, props);
+  S.comps.push(c); return c;
+}
+let colI = 0;
+function addCable(a, b, color) {
+  const w = { id: S.id++, color: color || COLORS[colI++ % COLORS.length], a, b };
+  S.cables.push(w); return w;
+}
+const T = (c, k) => ({ term: c.id + ':' + k });
+const F = (x, y) => ({ term: null, x, y });
+function freeCables(n, x0 = 1190, y0 = 170) { for (let i = 0; i < n; i++) addCable(F(x0, y0 + i * 112), F(x0 + 130, y0 + i * 112)); }
+
+// ---------- Situations ----------
+function scenario(v) {
+  S.scn = v;
+  S.comps = []; S.cables = []; S.sel = null; S.spawn = 0; colI = 0; msgEl.style.display = 'none';
+  if (v === 'libre') { /* plan vide */ }
+  else if (v === 's9') {
+    const p = add('pile', {}, { x: 260, y: 470 }), l = add('lampe', {}, { x: 640, y: 470 });
+    addCable(T(p, 'p'), T(l, 'a'), COLORS[0]); addCable(T(l, 'b'), T(p, 'n'), COLORS[1]);
+    const nu = addCable(F(560, 640), F(780, 640), '#c87533'); nu.bare = true; // le fil sans gaine de Tom
+    flash('Le fil de cuivre posé sur la table n\'a plus de gaine : je pose ses deux pinces sur les deux bornes de la lampe.', 5000);
+  }
+  else if (v.startsWith('s10s-')) {
+    // version 1 : deux lampes en série, même disposition que le schéma
+    const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 430, y: 300 }), l1 = add('lampe', {}, { x: 790, y: 360 }), l2 = add('lampe', {}, { x: 520, y: 620 });
+    const tight = (w, lift) => { const A = endPos(w.a), B = endPos(w.b); w.len = Math.hypot(A.x - B.x, A.y - B.y) + 50; if (lift) w.lift = lift; return w; };
+    tight(addCable(T(p, 'p'), T(it, 'a'), '#d62f2f')); tight(addCable(T(it, 'b'), T(l1, 'a'), '#d62f2f'));
+    tight(addCable(T(l1, 'b'), T(l2, 'b'), '#2fa84f'));
+    tight(addCable(v === 's10s-1' ? F(330, 560) : T(l2, 'a'), T(p, 'n'), '#222'));
+    if (v === 's10s-2') it.ferme = false; if (v === 's10s-3') l2.vissee = false; if (v === 's10s-4') p.scotchP = true;
+  }
+  else if (v.startsWith('s10-')) {
+    // même disposition que le schéma : pile à gauche, interrupteur en haut, lampes l'une au-dessus de l'autre ; câbles rouges côté +, noirs côté −
+    const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 420, y: 300 }), l1 = add('lampe', {}, { x: 720, y: 340 }), l2 = add('lampe', {}, { x: 720, y: 610 });
+    const R = '#d62f2f', N = '#222';
+    const tight = (w, lift) => { const A = endPos(w.a), B = endPos(w.b); w.len = Math.hypot(A.x - B.x, A.y - B.y) + 50; if (lift) w.lift = lift; return w; };
+    tight(addCable(T(p, 'p'), T(it, 'a'), R)); tight(addCable(T(it, 'b'), T(l1, 'a'), R));
+    tight(addCable(T(l1, 'a'), T(l2, 'a'), R)); tight(addCable(T(l1, 'b'), T(l2, 'b'), N));
+    tight(addCable(v === 's10-1' ? F(600, 175) : T(l1, 'b'), T(p, 'n'), N), 95);
+    if (v === 's10-2') it.ferme = false; if (v === 's10-3') l2.vissee = false; if (v === 's10-4') p.scotchP = true;
+  }
+  else if (v.startsWith('s7')) {
+    const p = add('pile', {}, { x: 220, y: 450 }), l = add('lampe', {}, { x: 700, y: 450 }), it = add('inter', { ferme: true }, { x: 460, y: 600 });
+    addCable(T(p, 'p'), T(it, 'a'), COLORS[0]); addCable(T(it, 'b'), T(l, 'a'), COLORS[2]);
+    addCable(v === 's7-1' ? T(l, 'a') : T(l, 'b'), T(p, 'n'), COLORS[1]);
+    if (v === 's7-2') it.ferme = false; if (v === 's7-3') l.vissee = false; if (v === 's7-4') p.scotchP = true; if (v === 's7-d') p.usee = true;
+  }
+  palette();
+  update();
+}
+
+// ---------- Glisser-déposer ----------
+function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+const inBin = () => false;
+function nearestTerm(p, exclude, w, k) {
+  let best = null, bd = 34;
+  for (const c of S.comps) for (const t of terms(c)) { const q = termPos(c, t), key = c.id + ':' + t.k; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd && key !== exclude) { bd = d; best = key; } }
+  const me = 'w' + w.id + ':' + k;
+  const loops = (key) => { for (let i = 0; i < 14 && key && key[0] === 'w'; i++) { if (key.startsWith('w' + w.id + ':')) return true; const e = endRef(key); key = e && e.term; } return false; };
+  for (const v of S.cables) if (v !== w) for (const kk of ['a', 'b']) {
+    const key = 'w' + v.id + ':' + kk; if (loops(key) || v[kk].term === me) continue;
+    const q = endPos(v[kk]), tv = tiltOf(v[kk]) * Math.PI / 180;
+    // distance au corps de la pince (de la pointe jusqu'au manche), dans son axe
+    let dmin = Infinity; for (let i = 0; i <= 6; i++) { const L = i * 12, x = q.x + Math.sin(tv) * L, y = q.y - Math.cos(tv) * L; dmin = Math.min(dmin, Math.hypot(x - p.x, y - p.y)); }
+    const d = dmin * 0.8; if (d < Math.max(bd, 40)) { bd = d; best = key; }
+  }
+  return best;
+}
+let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+svg.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); return; }
+  const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
+  if (act === 'body' || act === 'bulb' || act === 'lever') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
+  else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en); en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
+  else if (act === 'term') { if (ACC && ACC.it.cable - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: t.dataset.term }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
+  else if (act === 'cab') { S.sel = { cab: +t.dataset.cab }; drag = null; }
+  render();
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!drag) return; const p = pt(e);
+  if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(200, Math.min(640, p.y - drag.dy)); }
+  else { drag.en.x = p.x - drag.dx; drag.en.y = p.y - drag.dy; }
+  later();
+});
+function endDrag(e) {
+  if (!drag) return; const d = drag; drag = null; const p = pt(e);
+  if (d.kind === 'comp') {
+    if (!d.moved) {
+      if (d.act === 'bulb') d.c.vissee = !d.c.vissee;
+      else if (d.act === 'lever') d.c.ferme = !d.c.ferme;
+      S.sel = { comp: d.c.id };
+    } else if (inBin(p)) remove({ comp: d.c.id });
+    else S.sel = { comp: d.c.id };
+  } else {
+    if (d.fresh && !d.moved) S.cables = S.cables.filter((w) => w !== d.w);
+    else if (inBin(p)) { remove({ cab: d.w.id }); }
+    else {
+      const key = nearestTerm({ x: d.en.x, y: d.en.y }, d.other.term, d.w, d.w.a === d.en ? 'a' : 'b');
+      if (key) d.en.term = key; else if (!d.moved) S.sel = { cab: d.w.id };
+    }
+  }
+  update();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+// ---------- Animation : courant, moteur, échauffement ----------
+let last = performance.now(), off = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; off += dt;
+  if (S.cur) for (const w of S.cables) {
+    const el = document.getElementById('cur-' + w.id), g = document.getElementById('arr-' + w.id); const I = RES.cab[w.id] || 0;
+    if (!el || !g) continue;
+    const L = el.getTotalLength(), gap = 70, n = Math.max(1, Math.floor(L / gap)), sp = reduce ? 0 : off * (25 + 60 * Math.min(1, Math.abs(I) * 2));
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      let t = (i * gap + sp) % L; if (I < 0) t = L - t;
+      if (t < 18 || t > L - 18) continue;
+      const P = el.getPointAtLength(t), Q = el.getPointAtLength(Math.max(0, Math.min(L, t + (I < 0 ? -2 : 2))));
+      const ang = Math.atan2(Q.y - P.y, Q.x - P.x) * 180 / Math.PI;
+      h += `<path transform="translate(${P.x},${P.y}) rotate(${ang})" d="M14,0 L-11,-12 L-5,0 L-11,12 Z" fill="#ff3b1f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>`;
+    }
+    g.innerHTML = h;
+  }
+  for (const c of S.comps) {
+    if (c.type === 'moteur') { const I = RES.mot[c.id] || 0; if (Math.abs(I) > 0.08) { c.ang = ((c.ang || 0) + Math.sign(I) * Math.min(1, (Math.abs(I) - 0.06) * 2.2) * 900 * dt) % 360; const el = document.getElementById('rot-' + c.id); if (el) el.setAttribute('transform', `rotate(${c.ang} 9 -74)`); } }
+    if (c.type === 'lampe') {
+      const target = c.vissee && !c.grillee ? Math.min(1, (RES.lamp[c.id] || 0) / P_NOM) : 0, t0 = c.temp || 0, lv = heatLevel(c);
+      c.temp = target > t0 ? t0 + (target - t0) * Math.min(1, dt / 28) : t0 + (target - t0) * Math.min(1, dt / 16);
+      if (heatLevel(c) !== lv) later();
+    }
+    if (c.type === 'pile') {
+      const hot = (RES.pile[c.id] || 0) > 2;
+      const s7 = S.scn && S.scn.startsWith('s7'); // séance 7 : la panne reste à trouver, sans message qui la donne
+      if (hot) { if (!c.heat && !s7) flash('Attention, court-circuit ! La pile chauffe : il faut vite débrancher.', 4000); c.heat = (c.heat || 0) + dt; if (c.heat > 10 && !c.usee && !s7) { c.usee = true; c.heat = 0; flash('La pile a trop chauffé : elle est usée. Il faut la changer.', 4500); update(); } }
+      else if (c.heat) c.heat = 0;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------- Boîte à matériel ----------
+const ICONS = {
+  pile: '<svg viewBox="0 0 58 40"><rect x="17" y="10" width="24" height="12" fill="#c06a2b"/><rect x="17" y="22" width="24" height="16" fill="#222"/><rect x="21" y="3" width="3" height="7" fill="#d9b44a"/><rect x="34" y="1" width="3" height="9" fill="#d9b44a"/></svg>',
+  lampe: '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><circle cx="29" cy="15" r="10" fill="#fff3b0" stroke="#999"/><rect x="25" y="23" width="8" height="5" fill="#999"/><rect x="9" y="24" width="6" height="4" fill="#222"/><rect x="43" y="24" width="6" height="4" fill="#222"/></svg>',
+  inter: '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><path d="M14,26 L44,14" stroke="#888" stroke-width="4" stroke-linecap="round"/><rect x="9" y="24" width="6" height="4" fill="#222"/><rect x="43" y="24" width="6" height="4" fill="#222"/></svg>',
+  moteur: '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><circle cx="29" cy="15" r="11" fill="#b9bec3" stroke="#666"/><text x="29" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#444">M</text></svg>',
+  cable: '<svg viewBox="0 0 58 40"><path d="M12,30 C12,2 46,2 46,30" stroke="#d62f2f" stroke-width="4" fill="none"/><rect x="9" y="28" width="6" height="9" fill="#d62f2f"/><rect x="43" y="28" width="6" height="9" fill="#d62f2f"/></svg>',
+};
+const ITEMS = [['pile', 'Pile 4,5 V'], ['lampe', 'Lampe'], ['inter', 'Interrupteur'], ['moteur', 'Moteur'], ['cable', 'Câble croco']];
+const itemsEl = document.getElementById('items');
+const used = (k) => (k === 'cable' ? S.cables.length : S.comps.filter((c) => c.type === k).length);
+function palette() {
+  if (!ACC) return;
+  itemsEl.innerHTML = ITEMS.filter(([k]) => ACC.it[k]).map(([k, n]) => { const r = ACC.it[k] - used(k); return `<button data-k="${k}" ${r > 0 ? '' : 'disabled'}>${ICONS[k]}<span>${n}</span><span class="small">${r > 0 ? 'il en reste ' + r : 'plus dans la boîte'}</span></button>`; }).join('');
+  itemsEl.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    const k = b.dataset.k; if (ACC.it[k] - used(k) <= 0) return;
+    if (k === 'cable') { const n = S.cables.length % 6, cx = n < 3 ? 830 : 975, cy = 140 + (n % 3) * 150; addCable(F(cx, cy), F(cx + 105, cy)); }
+    else S.sel = { comp: add(k).id };
+    update();
+  }));
+  const onBench = new Set(S.comps.filter((c) => c.type === 'objet').map((c) => c.kind));
+  [...objSel.options].forEach((o) => { o.disabled = onBench.has(o.value); });
+}
+const objSel = document.getElementById('obj');
+objSel.innerHTML = Object.entries(OBJ).map(([k, o]) => `<option value="${k}">${o.n}</option>`).join('');
+document.getElementById('addobj').onclick = () => { if (S.comps.some((c) => c.type === 'objet' && c.kind === objSel.value)) return; S.sel = { comp: add('objet', { kind: objSel.value }, { x: 190 + (S.comps.filter((c) => c.type === 'objet').length % 4) * 245, y: 610 }).id }; update(); };
+const scenEl = document.getElementById('scen');
+document.getElementById('load').onclick = () => { scenario('libre'); if (scenEl.querySelector('option[value=""]')) scenEl.value = ''; };
+scenEl.onchange = () => scenario(scenEl.value);
+const gate = document.getElementById('gate'), codeEl = document.getElementById('code'), gerr = document.getElementById('gerr');
+function enter(acc) {
+  ACC = acc; menu.classList.remove('open'); S.prof = false; S.cur = false; curB.classList.remove('on'); curB.setAttribute('aria-pressed', 'false'); curB.style.display = acc.cur ? '' : 'none'; schB.style.display = acc.cur && (acc.prof || !acc.sc.some((k) => k.startsWith('s7'))) ? '' : 'none'; document.getElementById('prof').checked = false;
+  document.getElementById('seance').textContent = acc.t;
+  scenEl.innerHTML = (acc.sc.length > 1 ? '<option value="" disabled>Plan vide</option>' : '') + acc.sc.map((k) => `<option value="${k}">${SCN[k]}</option>`).join('');
+  scenEl.value = acc.sc[0] === 'libre' && acc.sc.length > 1 ? 'libre' : acc.sc[0];
+  scenEl.style.display = acc.sc.length > 1 ? '' : 'none';
+  document.getElementById('objbox').style.display = acc.obj ? 'contents' : 'none';
+  document.getElementById('profl').style.display = acc.prof ? '' : 'none';
+  document.getElementById('clear').style.display = acc.prof ? '' : 'none';
+  palette(); scenario(acc.sc[0] === 'libre' && acc.sc.length > 1 ? 'libre' : acc.sc[0]);
+  gate.style.display = 'none';
+}
+document.getElementById('gform').onsubmit = (e) => {
+  e.preventDefault(); const acc = ACCESS[fnv(norm(codeEl.value))];
+  const hsh = fnv(norm(codeEl.value));
+  if (acc && (!WANT || hsh === WANT || acc.prof)) { gerr.textContent = ''; codeEl.value = ''; UNLOCKED.add(hsh); if (acc.prof) ORDER.forEach((h) => UNLOCKED.add(h)); enter(WANT && acc.prof ? ACCESS[WANT] : acc); WANT = null; }
+  else if (acc) { gerr.textContent = "Ce code est celui d'une autre séance."; codeEl.select(); } else { gerr.textContent = "Ce code n'est pas le bon. Je vérifie et je recommence."; codeEl.select(); }
+};
+const menu = document.getElementById('menu'), sBtn = document.getElementById('seance'), glab = document.getElementById('glab'), gback = document.getElementById('gback');
+function openMenu() {
+  const list = ORDER.map((h) => [h, ACCESS[h]]);
+  if (ACC && ACC.prof) list.push([3364538678, ACCESS[3364538678]]);
+  menu.innerHTML = list.map(([h, a]) => `<button data-h="${h}" class="${a === ACC ? 'cur' : ''}"><span>${a.t}</span>${UNLOCKED.has(h) || (ACC && ACC.prof) ? '' : '<span class="lock">code demandé</span>'}</button>`).join('');
+  menu.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    const h = +b.dataset.h; menu.classList.remove('open'); sBtn.setAttribute('aria-expanded', 'false');
+    if (ACCESS[h] === ACC) return;
+    if (UNLOCKED.has(h) || (ACC && ACC.prof)) { const keep = ACC && ACC.prof; enter(ACCESS[h]); if (keep) { ACC = Object.assign({}, ACC, { prof: true }); } return; }
+    WANT = h; glab.textContent = `J'écris le code de la ${ACCESS[h].t.toLowerCase()} :`; gerr.textContent = ''; gback.style.display = '';
+    gate.style.display = 'flex'; codeEl.value = ''; codeEl.focus();
+  }));
+  menu.classList.add('open'); sBtn.setAttribute('aria-expanded', 'true');
+}
+sBtn.onclick = (e) => { e.stopPropagation(); if (menu.classList.contains('open')) { menu.classList.remove('open'); sBtn.setAttribute('aria-expanded', 'false'); } else openMenu(); };
+document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && e.target !== sBtn) menu.classList.remove('open'); });
+gback.onclick = () => { WANT = null; gate.style.display = 'none'; };
+document.getElementById('clear').onclick = () => { S.comps = []; S.cables = []; S.sel = null; update(); };
+// ---------- Schéma automatique du circuit (une seule boucle) ----------
+function circuitLoop() {
+  const par = new Map(); const f = (x) => { if (!par.has(x)) par.set(x, x); while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
+  const u = (a, b) => par.set(f(a), f(b));
+  for (const w of S.cables) { u('w' + w.id + ':a', 'w' + w.id + ':b'); for (const k of ['a', 'b']) if (w[k].term) u('w' + w.id + ':' + k, w[k].term); }
+  const pile = S.comps.find((c) => c.type === 'pile'); if (!pile) return { err: 'Il n\'y a pas de pile : je ne peux pas dessiner le schéma.' };
+  const edges = S.comps.filter((c) => c !== pile).map((c) => { const t = terms(c); return { c, n: [f(c.id + ':' + t[0].k), f(c.id + ':' + t[1].k)] }; });
+  const P = f(pile.id + ':p'), N = f(pile.id + ':n');
+  const deg = (node) => edges.filter((e) => e.n.includes(node)).length + (node === P || node === N ? 1 : 0);
+  if (P === N) return edges.some((e) => e.n[0] === P && e.n[1] === P) ? { branch: true } : { seq: [], closed: true, cc: true };
+  const walk = (start) => { const seq = []; let cur = start; const seen = new Set();
+    for (let i = 0; i < 20; i++) { if (cur === (start === P ? N : P)) return { seq, end: true };
+      if (deg(cur) > 2) return { seq, branch: true };
+      const nx = edges.filter((e) => !seen.has(e) && e.n.includes(cur)); if (!nx.length) return { seq, end: false };
+      const e = nx[0]; seen.add(e); seq.push(e); cur = e.n[0] === cur ? e.n[1] : e.n[0]; }
+    return { seq, end: false }; };
+  const a = walk(P); if (a.branch) return { branch: true };
+  if (a.end) return { seq: a.seq.map((e) => e.c), closed: true };
+  const b = walk(N); if (b.branch) return { branch: true };
+  if (!a.seq.length && !b.seq.length && deg(P) === 1 && deg(N) === 1 && !S.cables.length) return { err: 'Aucun fil n\'est branché sur la pile.' };
+  return { seq: [...a.seq.map((e) => e.c), ...b.seq.map((e) => e.c).reverse()], closed: false, gap: a.seq.length };
+}
+function schemaSVG(L) {
+  const X0 = 90, Y0 = 50, W = 460, H = 280, K = '#1a1a1a';
+  const n = L.seq.length, per = 2 * W + H;
+  const SL = { 1: [W + H / 2], 2: [W / 2, W + H / 2], 3: [W / 2, W + H / 2, W + H + W / 2], 4: [W / 3, 2 * W / 3, W + H / 2, W + H + W / 2], 5: [W / 3, 2 * W / 3, W + H / 2, W + H + W / 3, W + H + 2 * W / 3] }[n] || Array.from({ length: n }, (_, i) => (i + 1) * per / (n + 1));
+  const at = (d) => (d <= W ? { x: X0 + d, y: Y0, o: 'h' } : d <= W + H ? { x: X0 + W, y: Y0 + d - W, o: 'v' } : { x: X0 + W - (d - W - H), y: Y0 + H, o: 'h' });
+  const g = [`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="none" stroke="${K}" stroke-width="3"/>`];
+  // trou dans le fil quand la boucle est ouverte
+  if (!L.closed) { const d0 = L.gap ? SL[L.gap - 1] : -H / 2, d1 = L.gap < n ? SL[L.gap] : per + H / 2; let d = (d0 + d1) / 2;
+    let q; if (d < 0) q = { x: X0, y: Y0 + H / 2 + d - 30, o: 'v' }; else if (d > per) q = { x: X0, y: Y0 + H / 2 + (d - per) + 30, o: 'v' }; else q = at(d);
+    g.push(q.o === 'h' ? `<rect x="${q.x - 22}" y="${q.y - 6}" width="44" height="12" fill="#fff"/><circle cx="${q.x - 22}" cy="${q.y}" r="4" fill="${K}"/><circle cx="${q.x + 22}" cy="${q.y}" r="4" fill="${K}"/>`
+      : `<rect x="${q.x - 6}" y="${q.y - 22}" width="12" height="44" fill="#fff"/><circle cx="${q.x}" cy="${q.y - 22}" r="4" fill="${K}"/><circle cx="${q.x}" cy="${q.y + 22}" r="4" fill="${K}"/>`); }
+  // pile : côté gauche, borne + en haut (grand trait)
+  const py = Y0 + H / 2;
+  g.push(`<rect x="${X0 - 40}" y="${py - 9}" width="80" height="18" fill="#fff"/><line x1="${X0 - 34}" y1="${py - 8}" x2="${X0 + 34}" y2="${py - 8}" stroke="${K}" stroke-width="3"/><line x1="${X0 - 15}" y1="${py + 8}" x2="${X0 + 15}" y2="${py + 8}" stroke="${K}" stroke-width="9"/>
+    <text x="${X0 + 44}" y="${py - 12}" font-size="22" font-weight="700" fill="${K}">+</text><text x="${X0 + 44}" y="${py + 26}" font-size="24" font-weight="700" fill="${K}">−</text>`);
+  const sym = (c, q) => { const r = (inner) => `<g transform="translate(${q.x},${q.y}) rotate(${q.o === 'v' ? 90 : 0})">${inner}</g>`;
+    if (c.type === 'lampe') return r(`<circle r="26" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M-18,-18 L18,18 M18,-18 L-18,18" stroke="${K}" stroke-width="3"/>`);
+    if (c.type === 'moteur') return r(`<circle r="26" fill="#fff" stroke="${K}" stroke-width="3"/><text y="${q.o === 'v' ? 0 : 9}" x="0" font-size="26" font-weight="700" text-anchor="middle" fill="${K}" transform="rotate(${q.o === 'v' ? -90 : 0}) translate(0,${q.o === 'v' ? 9 : 0})">M</text>`);
+    if (c.type === 'inter') return r(`<rect x="-34" y="-30" width="68" height="36" fill="#fff"/><circle cx="-28" r="5" fill="${K}"/><circle cx="28" r="5" fill="${K}"/>${c.ferme ? `<line x1="-28" y1="0" x2="28" y2="0" stroke="${K}" stroke-width="3"/>` : `<line x1="-28" y1="0" x2="22" y2="-28" stroke="${K}" stroke-width="3"/>`}`);
+    return r(`<rect x="-36" y="-14" width="72" height="28" fill="#fff" stroke="${K}" stroke-width="3"/>`) + `<text x="${q.x + (q.o === 'v' ? 40 : 0)}" y="${q.y + (q.o === 'v' ? 6 : -22)}" font-size="16" fill="${K}" text-anchor="${q.o === 'v' ? 'start' : 'middle'}">${OBJ[c.kind] ? OBJ[c.kind].n : ''}</text>`; };
+  L.seq.forEach((c, i) => g.push(sym(c, at(SL[i]))));
+  // sens du courant : de la borne + vers la borne −, si le courant passe
+  const pile = S.comps.find((c) => c.type === 'pile');
+  if (L.closed && !L.cc && pile && Math.abs(RES.pile[pile.id] || 0) > 0.004) g.push(`<path transform="translate(${X0},${Y0 + 50}) rotate(-90)" d="M14,0 L-11,-12 L-5,0 L-11,12 Z" fill="#ff3b1f"/>`);
+  return `<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">${g.join('')}</svg>`;
+}
+// ---------- Schéma général : réduction série / dérivation ----------
+function circuitTree() {
+  const par = new Map(); const f = (x) => { if (!par.has(x)) par.set(x, x); while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
+  const un = (a, b) => par.set(f(a), f(b));
+  for (const w of S.cables) { un('w' + w.id + ':a', 'w' + w.id + ':b'); for (const k of ['a', 'b']) if (w[k].term) un('w' + w.id + ':' + k, w[k].term); }
+  const pile = S.comps.find((c) => c.type === 'pile');
+  const P = f(pile.id + ':p'), N = f(pile.id + ':n');
+  let E = S.comps.filter((c) => c !== pile).map((c) => { const t = terms(c); return { u: f(c.id + ':' + t[0].k), v: f(c.id + ':' + t[1].k), t: { k: 'c', c } }; });
+  let hang = false;
+  if (P === N) { const sl = E.filter((e) => e.u === P && e.v === P); return sl.length ? { t: { k: 'p', ch: [...sl.map((e) => e.t), { k: 'w' }] }, ccw: true } : { cc: true }; }
+  const deg = (x) => E.reduce((s2, e) => s2 + (e.u === x) + (e.v === x), 0);
+  for (let it = 0; it < 200; it++) {
+    let done = false;
+    // élément court-circuité (ses deux bornes reliées par un fil) : il est en dérivation avec ce fil
+    const sl = E.find((e) => e.u === e.v);
+    if (sl) { const x = sl.u, o = E.find((e) => e !== sl && (e.u === x || e.v === x));
+      E = E.filter((e) => e !== sl); const pt = { k: 'p', ch: [sl.t, { k: 'w' }] };
+      if (o) { if (o.u === x) o.t = { k: 's', ch: [pt, o.t] }; else o.t = { k: 's', ch: [o.t, pt] }; }
+      else if (x === P || x === N) E.push({ u: P, v: N, t: pt });
+      done = true; continue; }
+    // élément branché d'un seul côté
+    const dg = E.find((e) => (deg(e.u) === 1 && e.u !== P && e.u !== N) || (deg(e.v) === 1 && e.v !== P && e.v !== N));
+    if (dg) { E = E.filter((e) => e !== dg); hang = true; continue; }
+    // dérivation : deux éléments entre les mêmes nœuds
+    for (let i = 0; i < E.length && !done; i++) for (let j = i + 1; j < E.length && !done; j++) {
+      const a = E[i], b = E[j];
+      if ((a.u === b.u && a.v === b.v) || (a.u === b.v && a.v === b.u)) { a.t = { k: 'p', ch: [...(a.t.k === 'p' ? a.t.ch : [a.t]), ...(b.t.k === 'p' ? b.t.ch : [b.t])] }; E.splice(j, 1); done = true; } }
+    if (done) continue;
+    // série : un nœud intermédiaire avec deux éléments
+    for (const e of E) { for (const x of [e.u, e.v]) { if (x === P || x === N || deg(x) !== 2) continue;
+      const o = E.find((g) => g !== e && (g.u === x || g.v === x));
+      const ea = e.v === x ? e.u : e.v, ob = o.u === x ? o.v : o.u;
+      const flat = (t) => (t.k === 's' ? t.ch : [t]);
+      const nt = { k: 's', ch: [...(e.v === x ? flat(e.t) : flat(e.t).slice().reverse().map(rev)), ...(o.u === x ? flat(o.t) : flat(o.t).slice().reverse().map(rev))] };
+      E = E.filter((g) => g !== e && g !== o); E.push({ u: ea, v: ob, t: nt }); done = true; break; } if (done) break; }
+    if (!done) break;
+  }
+  function rev(t) { return t.k === 's' ? { k: 's', ch: t.ch.slice().reverse().map(rev) } : t; }
+  if (P === N) return { cc: true, hang };
+  if (E.length === 1 && ((E[0].u === P && E[0].v === N) || (E[0].u === N && E[0].v === P))) return { t: E[0].u === P ? E[0].t : rev(E[0].t), hang };
+  if (!E.some((e) => e.u === P || e.v === P) || !E.some((e) => e.u === N || e.v === N)) return { open: true, hang };
+  return { err: 'Je n\'arrive pas à dessiner ce montage : il est trop compliqué.' };
+}
+function treeSVG(T) {
+  const K = '#1a1a1a', out = [];
+  const L = (x1, y1, x2, y2) => out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`);
+  const dot = (x, y) => out.push(`<circle cx="${x}" cy="${y}" r="6" fill="${K}"/>`);
+  const symV = (c, x, y) => { // symbole vertical centré en (x, y)
+    if (c.type === 'lampe') return out.push(`<g transform="translate(${x},${y})"><circle r="24" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M-17,-17 L17,17 M17,-17 L-17,17" stroke="${K}" stroke-width="3"/></g>`);
+    if (c.type === 'moteur') return out.push(`<g transform="translate(${x},${y})"><circle r="24" fill="#fff" stroke="${K}" stroke-width="3"/><text y="9" font-size="24" font-weight="700" text-anchor="middle" fill="${K}">M</text></g>`);
+    if (c.type === 'inter') return out.push(`<g transform="translate(${x},${y})"><rect x="-30" y="-32" width="40" height="64" fill="#fff"/><circle cy="-26" r="5" fill="${K}"/><circle cy="26" r="5" fill="${K}"/>${c.ferme ? `<line x1="0" y1="-26" x2="0" y2="26" stroke="${K}" stroke-width="3"/>` : `<line x1="0" y1="-26" x2="-26" y2="20" stroke="${K}" stroke-width="3"/>`}</g>`);
+    out.push(`<g transform="translate(${x},${y})"><rect x="-13" y="-32" width="26" height="64" fill="#fff" stroke="${K}" stroke-width="3"/></g>`);
+  };
+  const symH = (c, x, y) => {
+    if (c.type === 'inter') return out.push(`<g transform="translate(${x},${y})"><rect x="-32" y="-30" width="64" height="40" fill="#fff"/><circle cx="-26" r="5" fill="${K}"/><circle cx="26" r="5" fill="${K}"/>${c.ferme ? `<line x1="-26" y1="0" x2="26" y2="0" stroke="${K}" stroke-width="3"/>` : `<line x1="-26" y1="0" x2="20" y2="-26" stroke="${K}" stroke-width="3"/>`}</g>`);
+    if (c.type === 'lampe' || c.type === 'moteur') return symV(c, x, y);
+    out.push(`<g transform="translate(${x},${y})"><rect x="-32" y="-13" width="64" height="26" fill="#fff" stroke="${K}" stroke-width="3"/></g>`);
+  };
+  // taille d'un bloc dessiné à la verticale (borne du haut à gauche du bloc)
+  const sz = (t) => t.k === 'c' ? { w: 0, h: 110 } : t.k === 'w' ? { w: 0, h: 110 }
+    : t.k === 's' ? t.ch.map(sz).reduce((a, b) => ({ w: Math.max(a.w, b.w), h: a.h + b.h }), { w: 0, h: 0 })
+    : (() => { const z = t.ch.map(sz); return { w: z.reduce((a, b) => a + b.w, 0) + 150 * (z.length - 1), h: Math.max(...z.map((q) => q.h)) + 50 }; })();
+  const draw = (t, x, y, h) => { // de (x, y) à (x, y + h)
+    if (t.k === 'c') { L(x, y, x, y + h); symV(t.c, x, y + h / 2); return; }
+    if (t.k === 'w') { L(x, y, x, y + h); return; }
+    if (t.k === 's') { const z = t.ch.map(sz), tot = z.reduce((a, b) => a + b.h, 0); let yy = y;
+      t.ch.forEach((c, i) => { const hh = z[i].h + (h - tot) / t.ch.length; draw(c, x, yy, hh); yy += hh; }); return; }
+    const z = t.ch.map(sz); let xx = x; const xs = [];
+    t.ch.forEach((c, i) => { xs.push(xx); L(xx, y + 25, xx, y + 25); xx += z[i].w + 150; });
+    L(x, y, x, y + 25); L(x, y + h - 25, x, y + h);
+    L(xs[0], y + 25, xs[xs.length - 1], y + 25); L(xs[0], y + h - 25, xs[xs.length - 1], y + h - 25);
+    t.ch.forEach((c, i) => { draw(c, xs[i], y + 25, h - 50); if (i < xs.length - 1) { dot(xs[i], y + 25); dot(xs[i], y + h - 25); } });
+  };
+  // découpage : éléments simples en tête sur le fil du haut, en queue sur le fil du bas
+  const ch = T.k === 's' ? T.ch : [T];
+  let i0 = ch.findIndex((c) => c.k === 'p'), i1 = ch.length - 1 - [...ch].reverse().findIndex((c) => c.k === 'p');
+  if (i0 < 0) { i0 = ch.length; i1 = ch.length - 1; }
+  const top = ch.slice(0, i0).filter((c) => c.k === 'c'), mid = ch.slice(i0, i1 + 1), bot = ch.slice(i1 + 1).filter((c) => c.k === 'c');
+  const col = { k: 's', ch: mid.length ? mid : [{ k: 'w' }] };
+  const zc = sz(col), X0 = 80, Y0 = 50;
+  const XR = X0 + Math.max(220, 150 * (Math.max(top.length, bot.length) + 1));
+  const H = Math.max(240, zc.h), W = XR - X0;
+  draw(col, XR, Y0, H);
+  L(X0, Y0, XR, Y0); L(X0, Y0 + H, XR, Y0 + H);
+  top.forEach((c, i) => symH(c.c, X0 + W * (i + 1) / (top.length + 1), Y0));
+  bot.forEach((c, i) => symH(c.c, XR - W * (i + 1) / (bot.length + 1), Y0 + H));
+  const py = Y0 + H / 2;
+  L(X0, Y0, X0, Y0 + H);
+  out.push(`<rect x="${X0 - 40}" y="${py - 9}" width="80" height="18" fill="#fff"/><line x1="${X0 - 34}" y1="${py - 8}" x2="${X0 + 34}" y2="${py - 8}" stroke="${K}" stroke-width="3"/><line x1="${X0 - 15}" y1="${py + 8}" x2="${X0 + 15}" y2="${py + 8}" stroke="${K}" stroke-width="9"/>
+    <text x="${X0 + 44}" y="${py - 12}" font-size="22" font-weight="700" fill="${K}">+</text><text x="${X0 + 44}" y="${py + 26}" font-size="24" font-weight="700" fill="${K}">−</text>`);
+  const pile = S.comps.find((c) => c.type === 'pile');
+  if (pile && Math.abs(RES.pile[pile.id] || 0) > 0.004) out.push(`<path transform="translate(${X0},${Y0 + 45}) rotate(-90)" d="M14,0 L-11,-12 L-5,0 L-11,12 Z" fill="#ff3b1f"/>`);
+  const Wt = XR + zc.w + 90, Ht = Y0 + H + 50;
+  return `<svg viewBox="0 0 ${Math.max(640, Wt)} ${Math.max(380, Ht)}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`;
+}
+const schB = document.getElementById('schb'), schEl = document.getElementById('sch');
+schB.onclick = () => {
+  const L = circuitLoop(); const S2 = document.getElementById('schS'), P2 = document.getElementById('schP');
+  P2.style.color = '';
+  if (L.branch) {
+    const R = circuitTree();
+    if (R.err || R.open || R.cc) { S2.innerHTML = ''; P2.textContent = R.err || (R.open ? 'La boucle est ouverte : il manque un fil.' : 'Attention : les deux bornes de la pile sont reliées par un fil, c\'est un court-circuit !'); if (R.cc) P2.style.color = '#c0392b'; }
+    else { S2.innerHTML = treeSVG(R.t); const pile = S.comps.find((c) => c.type === 'pile'); let hot = pile && (RES.pile[pile.id] || 0) > 2;
+      if (R.ccw) hot = true;
+      P2.textContent = (R.ccw ? 'Attention : un fil relie les deux bornes de la lampe. Le courant ne passe plus par la lampe : c\'est un court-circuit ! ' : hot ? 'Attention : court-circuit, la pile chauffe ! ' : 'Le circuit a plusieurs branches : c\'est un circuit en dérivation.') + (S.comps.some((c) => c.type === 'inter' && !c.ferme) ? ' L\'interrupteur est ouvert.' : '') + (S.comps.some((c) => c.type === 'lampe' && !c.vissee) ? ' Une lampe est dévissée.' : '') + (R.hang ? ' Un élément n\'est branché que d\'un côté : il n\'est pas dessiné.' : ''); if (hot) P2.style.color = '#c0392b'; }
+  } else if (L.err) { S2.innerHTML = ''; P2.textContent = L.err; }
+  else { S2.innerHTML = schemaSVG(L); const rec = L.seq.some((c) => ['lampe', 'moteur', 'objet'].includes(c.type)), ouv = L.seq.some((c) => c.type === 'inter' && !c.ferme), dev = L.seq.some((c) => c.type === 'lampe' && !c.vissee);
+    const cc = L.cc || (L.closed && !rec && !ouv);
+    P2.textContent = cc ? 'Attention : les deux bornes de la pile sont reliées sans récepteur, c\'est un court-circuit !' : !L.closed ? 'La boucle est ouverte : il manque un fil.' : ouv ? 'L\'interrupteur est ouvert : la boucle est coupée.' : dev ? 'Le schéma est juste, mais une lampe est dévissée : le courant ne passe pas.' : L.seq.filter((c) => ['lampe', 'moteur'].includes(c.type)).length > 1 ? 'La boucle est fermée : il n\'y a qu\'une seule boucle, les récepteurs sont branchés en série.' : 'La boucle est fermée.';
+    P2.style.color = cc ? '#c0392b' : ''; }
+  schEl.style.display = 'flex'; document.getElementById('schX').focus();
+};
+document.getElementById('schX').onclick = () => { schEl.style.display = 'none'; schB.focus(); };
+schEl.onclick = (e) => { if (e.target === schEl) schEl.style.display = 'none'; };
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && schEl.style.display === 'flex') { schEl.style.display = 'none'; schB.focus(); } });
+const curB = document.getElementById('cur');
+curB.onclick = () => { S.cur = !S.cur; curB.classList.toggle('on', S.cur); curB.setAttribute('aria-pressed', S.cur); render(); };
+document.getElementById('prof').onchange = (e) => { S.prof = e.target.checked; render(); };
+document.getElementById('full').onclick = () => { const el = document.documentElement; try { if (!document.fullscreenElement) el.requestFullscreen().catch(() => {}); else document.exitFullscreen(); } catch (_) {} };
+window.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && document.activeElement === document.body) { remove(S.sel); update(); } });
+
+codeEl.focus();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
