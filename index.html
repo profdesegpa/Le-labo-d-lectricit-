@@ -56,11 +56,18 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px
 .badge{font-weight:700;background:var(--blue2);color:var(--blue);border-color:var(--blue)}
 .badge::after{content:" ▾"}
 header{position:relative}
-#menu{display:none;position:absolute;top:58px;left:14px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;flex-direction:column;gap:6px;min-width:280px}
+#menu{max-height:80vh;overflow:auto;display:none;position:absolute;top:58px;left:14px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;flex-direction:column;gap:6px;min-width:280px}
 #menu.open{display:flex}
 #menu button{text-align:left;display:flex;justify-content:space-between;gap:12px}
 #menu button.cur{background:var(--blue);color:#fff}
 #menu .lock{font-size:13px;opacity:.75}
+#gchoose{display:flex;flex-direction:column;gap:12px;width:100%}
+#gchoose button{font-size:22px;min-height:64px;font-weight:700}
+#gchoose .lv{background:var(--blue);color:#fff;border-color:var(--blue)}
+#gchoose .pf{font-size:17px;min-height:48px;font-weight:400}
+#gcode{display:none;flex-direction:column;gap:12px;width:100%;align-items:center}
+#gchg{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:36px}
+#menu h3{margin:6px 4px 0;font-size:14px;color:var(--blue);text-transform:uppercase;letter-spacing:.04em}
 #gback{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:36px}
 #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#7a1d12;border:2px solid var(--warn);border-radius:12px;padding:8px 16px;font-weight:700;display:none;max-width:90%;text-align:center;z-index:2}
 @media(max-width:800px){main{flex-direction:column}aside{width:auto;max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}.items{grid-template-columns:repeat(4,1fr)}}
@@ -78,8 +85,6 @@ header{position:relative}
   #selbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;box-shadow:0 6px 24px rgba(0,0,0,.3)}
   #selbox button{font-size:14px;min-height:40px}
   #msg{font-size:14px;top:6px;padding:6px 10px}
-  #zoom{top:8px;bottom:auto;right:8px}
-  #zoom button{width:42px;height:42px;min-height:42px}
 }
 /* téléphone en hauteur : la boîte devient une bande horizontale */
 @media (max-width:800px) and (orientation:portrait){
@@ -89,12 +94,7 @@ header{position:relative}
   .items button{min-width:78px;padding:4px;font-size:12px}
   .items svg{width:52px;height:34px}
   #objbox{display:contents}
-  aside>*,.items,.items button,#objbox>*{flex:none}
-  #objbox h2{display:none}
-  #obj{width:auto;max-width:150px;font-size:13px;align-self:center}
-  #addobj{font-size:13px;align-self:center;white-space:nowrap}
-  #profl{white-space:nowrap;font-size:13px}
-  #clear{align-self:center;white-space:nowrap;font-size:13px}
+  #obj,#addobj{flex:none;font-size:13px}
   #clear,#profl{flex:none}
 }
 /* téléphone en largeur : boîte étroite à gauche */
@@ -114,10 +114,17 @@ header{position:relative}
 <div id="gate" role="dialog" aria-labelledby="gt"><form id="gform">
   <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><circle cx="60" cy="56" r="50" fill="#fff3b0"/><circle cx="60" cy="50" r="26" fill="#ffe14d" stroke="#c99a00" stroke-width="3"/><rect x="48" y="74" width="24" height="18" rx="4" fill="#9aa0a6" stroke="#666" stroke-width="2"/><path d="M50,80 h20 M50,86 h20" stroke="#666" stroke-width="2"/><path d="M52,52 q4,-10 8,0 q4,10 8,0" stroke="#c0461b" stroke-width="3" fill="none"/></svg>
   <h2 id="gt">Le labo d'électricité</h2>
+  <div id="gchoose"><p style="margin:0">Je choisis ma classe :</p>
+    <button type="button" class="lv" data-lv="5e">Je suis en 5e</button>
+    <button type="button" class="lv" data-lv="4e">Je suis en 4e</button>
+    <button type="button" class="pf" data-lv="prof">Accès professeur</button></div>
+  <div id="gcode">
   <label for="code" id="glab">J'écris le code de la séance donné par mon professeur :</label>
   <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
   <button class="pri" type="submit">Entrer</button>
   <p id="gerr" role="alert"></p>
+  <button type="button" id="gchg">Changer de classe</button>
+  </div>
   <button type="button" id="gback" style="display:none">Revenir à ma séance</button>
 </form></div>
 <header>
@@ -139,7 +146,7 @@ header{position:relative}
   <select id="obj" aria-label="Objet à tester"></select>
   <button id="addobj">Poser l'objet</button></div>
   <div id="selbox"><b id="seltitle"></b><div class="acts" id="selacts"></div></div>
-  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour courber un câble : je fais glisser son milieu. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
+  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
   <label class="chk" id="profl"><input type="checkbox" id="prof"> Options enseignant</label>
   <button id="clear" class="dan">Tout enlever</button>
 </aside>
@@ -156,6 +163,8 @@ header{position:relative}
   <radialGradient id="gGlass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#cfe6f2" stop-opacity=".6"/><stop offset="1" stop-color="#7fa8c0" stop-opacity=".55"/></radialGradient>
   <radialGradient id="gGlow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe866" stop-opacity=".95"/><stop offset=".6" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
   <radialGradient id="gHeat"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlowR"><stop offset="0" stop-color="#fff0f0"/><stop offset=".3" stop-color="#ff3b3b" stop-opacity=".9"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gHot"><stop offset="0" stop-color="#fff2a0"/><stop offset=".4" stop-color="#ff7a1a" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
   <radialGradient id="gMotor" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f5f5f5"/><stop offset=".6" stop-color="#9aa0a6"/><stop offset="1" stop-color="#5f656b"/></radialGradient>
 </defs>
 <g id="world"></g>
@@ -177,28 +186,49 @@ const OBJ = {
   bouchon: { n: 'Bouchon en liège', R: Infinity }, elastique: { n: 'Élastique', R: Infinity },
 };
 const R_LAMP = 14, P_NOM = 0.875, P_BURN = 2.6, R_PILE = 1, R_WIRE = 0.01, R_MOT = 8;
+// constantes selon le niveau : en 5e la pile a une petite résistance interne (comme avant) ;
+// en 4e la pile est presque idéale pour retrouver les valeurs des fiches (0,30 A ; 0,15 A ; 2,25 V ; 4,5 V)
+const K5 = { rl: R_LAMP, rp: R_PILE, pn: P_NOM, pb: P_BURN, ex: 1.8, rw: R_WIRE, rc: 0.001, ra: 0.01 }, K4 = { rl: 15, rp: 0.002, pn: 1.35, pb: 3.2, ex: 1.2, rw: 0.0001, rc: 0.0001, ra: 0.001 };
+const K = () => (ACC && ACC.lv === '4e' ? K4 : K5);
+const LV4 = () => !!(ACC && ACC.lv === '4e');
+const DEL_VF = 1.8, DEL_RD = 0.5, DEL_BURN = 0.05, R_PAILLE = 1.5;
 
 let S = { comps: [], cables: [], sel: null, cur: false, prof: false, id: 1, spawn: 0 };
 // ---------- Codes des séances (empreintes : les codes ne sont pas écrits en clair) ----------
 const SCN = { libre: 'Atelier libre', s2: 'La lampe de Léa', s3: 'Le moteur de Tom', s4: "L'interrupteur", s5: 'Le schéma et le sens du courant', s6: 'Conducteur ou isolant ?',
   's7-1': 'Vieille lampe 1', 's7-2': 'Vieille lampe 2', 's7-3': 'Vieille lampe 3', 's7-4': 'Vieille lampe 4', 's7-d': 'Défi : lampe D', s8: 'Deux lampes, une pile', s9: 'Le court-circuit', s10: 'Le chalet : mon montage', 's10s-1': 'Version 1 (série) : panne 1', 's10s-2': 'Version 1 (série) : panne 2', 's10s-3': 'Version 1 (série) : panne 3', 's10s-4': 'Version 1 (série) : panne 4',
-  's10-1': 'Version 2 (dérivation) : panne 1', 's10-2': 'Version 2 (dérivation) : panne 2', 's10-3': 'Version 2 (dérivation) : panne 3', 's10-4': 'Version 2 (dérivation) : panne 4' };
+  's10-1': 'Version 2 (dérivation) : panne 1', 's10-2': 'Version 2 (dérivation) : panne 2', 's10-3': 'Version 2 (dérivation) : panne 3', 's10-4': 'Version 2 (dérivation) : panne 4',
+  // 4e
+  q1: 'Série et dérivation', q2: "L'intensité du courant", q3: 'La tension électrique', q4: 'La résistance et la DEL', q5: "La chaîne d'énergie", q5cc: 'Le court-circuit (paille de fer)', q6: "La loi d'Ohm",
+  q7a: 'Version 1 : deux lampes en série', q7b: 'Version 2 : deux lampes en dérivation' };
+const INF = Infinity;
 const ACCESS = {
-  709886672: { t: 'Séance 2', sc: ['s2'], it: { pile: 1, lampe: 1, cable: 4 } },
-  4178911509: { t: 'Séance 3', sc: ['s3'], it: { pile: 1, lampe: 1, moteur: 1, cable: 4 } },
-  2170793054: { t: 'Séance 4', sc: ['s4'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } },
-  1842624616: { t: 'Séance 5', sc: ['s5'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 }, cur: true },
-  2796100153: { t: 'Séance 6', sc: ['s6'], it: { pile: 1, lampe: 1, cable: 4 }, obj: true , cur: true },
-  847564176: { t: 'Séance 7', sc: ['s7-1', 's7-2', 's7-3', 's7-4', 's7-d'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } , cur: true },
-  1577413244: { t: 'Séance 8', sc: ['s8'], it: { pile: 1, lampe: 2, cable: 6 } , cur: true },
-  686155038: { t: 'Séance 9', sc: ['s9'], it: { pile: 1, lampe: 1, cable: 3 }, cur: true },
-  609685522: { t: 'Séance 10', sc: ['s10', 's10s-1', 's10s-2', 's10s-3', 's10s-4', 's10-1', 's10-2', 's10-3', 's10-4'], it: { pile: 1, lampe: 2, inter: 1, cable: 6 }, cur: true },
-  3364538678: { t: 'Enseignant', sc: Object.keys(SCN), it: { pile: 9, lampe: 9, inter: 9, moteur: 9, cable: 24 }, obj: true, prof: true , cur: true },
+  709886672: { lv: '5e', t: 'Séance 2', sc: ['s2'], it: { pile: 1, lampe: 1, cable: 4 } },
+  4178911509: { lv: '5e', t: 'Séance 3', sc: ['s3'], it: { pile: 1, lampe: 1, moteur: 1, cable: 4 } },
+  2170793054: { lv: '5e', t: 'Séance 4', sc: ['s4'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } },
+  1842624616: { lv: '5e', t: 'Séance 5', sc: ['s5'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 }, cur: true },
+  2796100153: { lv: '5e', t: 'Séance 6', sc: ['s6'], it: { pile: 1, lampe: 1, cable: 4 }, obj: true , cur: true },
+  847564176: { lv: '5e', t: 'Séance 7', sc: ['s7-1', 's7-2', 's7-3', 's7-4', 's7-d'], it: { pile: 1, lampe: 1, inter: 1, cable: 4 } , cur: true, noSch: true },
+  1577413244: { lv: '5e', t: 'Séance 8', sc: ['s8'], it: { pile: 1, lampe: 2, cable: 6 } , cur: true },
+  686155038: { lv: '5e', t: 'Séance 9', sc: ['s9'], it: { pile: 1, lampe: 1, cable: 3 }, cur: true },
+  609685522: { lv: '5e', t: 'Séance 10', sc: ['s10', 's10s-1', 's10s-2', 's10s-3', 's10s-4', 's10-1', 's10-2', 's10-3', 's10-4'], it: { pile: 1, lampe: 2, inter: 1, cable: 6 }, cur: true },
+  // ---- 4e
+  3323494602: { lv: '4e', t: 'Séance 1', sc: ['q1'], it: { pile: 1, lampe: 2, inter: 1, cable: 7 }, cur: true },
+  2001743926: { lv: '4e', t: 'Séance 2', sc: ['q2'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
+  1398732861: { lv: '4e', t: 'Séance 3', sc: ['q3'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
+  2050439072: { lv: '4e', t: 'Séance 4', sc: ['q4'], it: { pile: 1, lampe: 1, inter: 1, res30: 1, res100: 1, res150: 1, del: 1, multi: 1, cable: 6 }, cur: true },
+  2502067776: { lv: '4e', t: 'Séance 5', sc: ['q5', 'q5cc'], it: { pile: 1, lampe: 1, moteur: 1, inter: 1, paille: 1, cable: 5 }, cur: true },
+  3277562104: { lv: '4e', t: 'Séance 6', sc: ['q6'], it: { pile: 1, pile15: 1, res100: 1, inter: 1, multi: 2, cable: 8 }, cur: true },
+  3199896898: { lv: '4e', t: 'Séance 7', sc: ['q7a', 'q7b'], it: { multi: 1, cable: 7 }, noSch: true },
+  // ---- professeur : atelier libre, tout le matériel en illimité
+  3364538678: { lv: '4e', t: 'Atelier libre', sc: ['libre'], it: { pile: INF, pile15: INF, lampe: INF, inter: INF, moteur: INF, res30: INF, res100: INF, res150: INF, del: INF, multi: INF, paille: INF, cable: INF, nu: INF }, obj: true, prof: true, cur: true },
 };
-const ORDER = [709886672, 4178911509, 2170793054, 1842624616, 2796100153, 847564176, 1577413244, 686155038, 609685522];
-const UNLOCKED = new Set(); let WANT = null;
+const PROF_H = 3364538678;
+const ORDER = { '5e': [709886672, 4178911509, 2170793054, 1842624616, 2796100153, 847564176, 1577413244, 686155038, 609685522],
+  '4e': [3323494602, 2001743926, 1398732861, 2050439072, 2502067776, 3277562104, 3199896898] };
+const UNLOCKED = new Set(); let WANT = null, PROF = false, CHOICE = null, CURH = null;
 function fnv(str) { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x >>> 0; }
-const norm = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const norm = (v) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let ACC = null;
 const byId = (id) => S.comps.find((c) => c.id === id);
 const cabById = (id) => S.cables.find((c) => c.id === id);
@@ -207,7 +237,10 @@ const cabById = (id) => S.cables.find((c) => c.id === id);
 function terms(c) {
   if (c.type === 'pile') return c.flip ? [{ k: 'p', x: 30, y: -164 }, { k: 'n', x: -28, y: -182 }] : [{ k: 'p', x: -28, y: -164 }, { k: 'n', x: 30, y: -182 }];
   if (c.type === 'lampe') return [{ k: 'a', x: -66, y: -26 }, { k: 'b', x: 84, y: -26 }];
-  if (c.type === 'inter' || c.type === 'moteur') return [{ k: 'a', x: -56, y: -26 }, { k: 'b', x: 74, y: -26 }];
+  if (c.type === 'inter' || c.type === 'moteur' || c.type === 'res') return [{ k: 'a', x: -56, y: -26 }, { k: 'b', x: 74, y: -26 }];
+  if (c.type === 'del') return c.flip ? [{ k: 'a', x: 74, y: -26 }, { k: 'b', x: -56, y: -26 }] : [{ k: 'a', x: -56, y: -26 }, { k: 'b', x: 74, y: -26 }];
+  if (c.type === 'multi') return [{ k: 'a', x: -62, y: -26 }, { k: 'com', x: 0, y: -26 }, { k: 'v', x: 62, y: -26 }];
+  if (c.type === 'paille') return [{ k: 'e0', x: -70, y: 0 }, { k: 'e1', x: 70, y: 0 }];
   if (c.type === 'objet') return objEnds(c.kind).map((p, i) => ({ k: 'e' + i, x: p[0], y: p[1] }));
   return [];
 }
@@ -217,6 +250,8 @@ function objEnds(k) {
     feuille: [[-60, 0], [60, 0]], cle: [[-62, 0], [62, 0]], piece: [[-18, 0], [18, 0]], cuillere: [[-80, 0], [70, 0]],
     alu: [[-50, 0], [50, 0]], bouchon: [[-26, 0], [26, 0]], elastique: [[-44, 0], [44, 0]] })[k];
 }
+// les deux bornes réellement utilisées (le multimètre en a trois : COM + A ou V selon la position)
+function ends2(c) { if (c.type === 'multi') return ['com', c.mode === 'A' ? 'a' : 'v']; const t = terms(c); return [t[0].k, t[1].k]; }
 const termPos = (c, t) => ({ x: c.x + t.x, y: c.y + t.y });
 const PIN_OFF = { x: 7, y: -22 }; // une pince accrochée sur une autre pince mord le côté de ses mâchoires
 function endRef(key) { if (key[0] !== 'w') return null; const [id, k] = key.slice(1).split(':'); const w = cabById(+id); return w ? w[k] : null; }
@@ -239,54 +274,90 @@ function updateSides() {
 }
 
 // ---------- Calcul électrique (analyse nodale) ----------
-let RES = { cab: {}, lamp: {}, mot: {}, pile: {} };
-function solve() {
+let RES = { cab: {}, lamp: {}, mot: {}, pile: {}, del: {}, meter: {}, res: {}, paille: {} };
+// une passe de calcul ; les DEL sont « passantes » ou « bloquées » selon leur état du moment
+function solveOnce() {
+  const k = K();
   const idx = new Map(); let n = 0;
   const node = (key) => { if (!idx.has(key)) idx.set(key, ++n); return idx.get(key); };
-  const Rs = [], Vs = [];
+  const Rs = [], Vs = [], meters = [];
   for (const c of S.comps) {
-    const T = (k) => node(c.id + ':' + k);
+    const T = (kk) => node(c.id + ':' + kk);
     if (c.type === 'pile') {
       const ip = node(c.id + ':ip'), inn = node(c.id + ':in');
-      Vs.push([ip, inn, c.usee ? 0 : 4.5, c.id]);
-      if (!c.scotchP) Rs.push([ip, T('p'), R_PILE, 'pile', c.id]);
-      if (!c.scotchN) Rs.push([inn, T('n'), 0.001, 'x']);
+      Vs.push([ip, inn, c.usee ? 0 : (c.v || 4.5), c.id]);
+      if (!c.scotchP) Rs.push([ip, T('p'), k.rp, 'pile', c.id]);
+      if (!c.scotchN) Rs.push([inn, T('n'), k.rc, 'x']);
       T('p'); T('n');
-    } else if (c.type === 'lampe') { if (c.vissee && !c.grillee) Rs.push([T('a'), T('b'), R_LAMP, 'lamp', c.id]); }
-    else if (c.type === 'inter') { if (c.ferme) Rs.push([T('a'), T('b'), R_WIRE, 'x']); }
+    } else if (c.type === 'lampe') { if (c.vissee && !c.grillee) Rs.push([T('a'), T('b'), k.rl, 'lamp', c.id]); }
+    else if (c.type === 'inter') { if (c.ferme) Rs.push([T('a'), T('b'), k.rw, 'x']); }
     else if (c.type === 'moteur') Rs.push([T('a'), T('b'), R_MOT, 'mot', c.id]);
+    else if (c.type === 'res') Rs.push([T('a'), T('b'), c.r, 'res', c.id]);
+    else if (c.type === 'paille') { if (!c.burnt) Rs.push([T('e0'), T('e1'), R_PAILLE, 'paille', c.id]); }
+    else if (c.type === 'del') { if (!c.grillee && c.on) { const m = node(c.id + ':m'); Vs.push([T('a'), m, DEL_VF, 'd']); Rs.push([m, T('b'), DEL_RD, 'del', c.id]); } }
+    else if (c.type === 'multi') {
+      if (c.mode === 'V') { Rs.push([T('v'), T('com'), 1e7, 'x']); meters.push([c.id, 'V', T('v'), T('com')]); }
+      else if (c.mode === 'A') { Rs.push([T('a'), T('com'), k.ra, 'ma', c.id]); meters.push([c.id, 'A']); }
+      else if (c.mode === 'O') { const io = node(c.id + ':io'); Vs.push([io, T('com'), 1, 'o']); Rs.push([io, T('v'), 1, 'mo', c.id]); meters.push([c.id, 'O']); }
+    }
     else if (c.type === 'objet') { const R = OBJ[c.kind].R; if (isFinite(R)) Rs.push([T('e0'), T('e1'), R, 'x']); }
   }
   const valid = (key) => (key[0] === 'w' ? !!endRef(key) : !!byId(+key.split(':')[0]));
   for (const w of S.cables) {
     const na = node('w' + w.id + ':a'), nb = node('w' + w.id + ':b');
-    Rs.push([na, nb, R_WIRE, 'cab', w.id]);
-    if (w.a.term && valid(w.a.term)) Rs.push([na, node(w.a.term), 0.001, 'x']);
-    if (w.b.term && valid(w.b.term)) Rs.push([nb, node(w.b.term), 0.001, 'x']);
+    Rs.push([na, nb, k.rw, 'cab', w.id]);
+    if (w.a.term && valid(w.a.term)) Rs.push([na, node(w.a.term), k.rc, 'x']);
+    if (w.b.term && valid(w.b.term)) Rs.push([nb, node(w.b.term), k.rc, 'x']);
   }
   const m = Vs.length, N = n + m;
   const A = Array.from({ length: N }, () => new Float64Array(N + 1));
   const g = (i, j, G) => { if (i) A[i - 1][i - 1] += G; if (j) A[j - 1][j - 1] += G; if (i && j) { A[i - 1][j - 1] -= G; A[j - 1][i - 1] -= G; } };
   for (let i = 1; i <= n; i++) A[i - 1][i - 1] += 1e-9;
   for (const [i, j, R] of Rs) g(i, j, 1 / R);
-  Vs.forEach(([p, q, E], k) => { const r = n + k; A[p - 1][r] += 1; A[q - 1][r] -= 1; A[r][p - 1] += 1; A[r][q - 1] -= 1; A[r][N] = E; });
+  Vs.forEach(([p, q, E], kk) => { const r = n + kk; A[p - 1][r] += 1; A[q - 1][r] -= 1; A[r][p - 1] += 1; A[r][q - 1] -= 1; A[r][N] = E; });
   for (let col = 0; col < N; col++) {
     let piv = col; for (let r = col + 1; r < N; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
     if (Math.abs(A[piv][col]) < 1e-15) continue;
     [A[col], A[piv]] = [A[piv], A[col]];
-    for (let r = 0; r < N; r++) if (r !== col) { const f = A[r][col] / A[col][col]; if (f) for (let k = col; k <= N; k++) A[r][k] -= f * A[col][k]; }
+    for (let r = 0; r < N; r++) if (r !== col) { const f = A[r][col] / A[col][col]; if (f) for (let kk = col; kk <= N; kk++) A[r][kk] -= f * A[col][kk]; }
   }
   const X = A.map((row, i) => (Math.abs(row[i]) > 1e-15 ? row[N] / row[i] : 0));
   const V = (i) => (i ? X[i - 1] : 0);
-  RES = { cab: {}, lamp: {}, mot: {}, pile: {} };
+  RES = { cab: {}, lamp: {}, mot: {}, pile: {}, del: {}, meter: {}, res: {}, paille: {}, node: (key) => (idx.has(key) ? V(idx.get(key)) : null) };
+  const cur = {};
   for (const [i, j, R, kind, id] of Rs) {
     const I = (V(i) - V(j)) / R;
     if (kind === 'cab') RES.cab[id] = I; else if (kind === 'lamp') RES.lamp[id] = I * I * R;
     else if (kind === 'mot') RES.mot[id] = I; else if (kind === 'pile') RES.pile[id] = Math.abs(I);
+    else if (kind === 'del') RES.del[id] = I; else if (kind === 'res') RES.res[id] = I;
+    else if (kind === 'paille') RES.paille[id] = I;
+    else if (kind === 'ma' || kind === 'mo') cur[id] = I;
   }
-  let burnt = false;
-  for (const c of S.comps) if (c.type === 'lampe' && (RES.lamp[c.id] || 0) > P_BURN) { c.grillee = true; burnt = true; }
+  for (const [id, mode, i, j] of meters) {
+    if (mode === 'V') RES.meter[id] = V(i) - V(j);
+    else if (mode === 'A') RES.meter[id] = cur[id] || 0;
+    else { const I = cur[id] || 0; RES.meter[id] = I > 5e-7 ? 1 / I - 1 : Infinity; }
+  }
+}
+function solve() {
+  const dels = S.comps.filter((c) => c.type === 'del' && !c.grillee);
+  dels.forEach((c) => { c.on = true; });
+  for (let it = 0; it < 12; it++) {
+    solveOnce(); let ch = false;
+    for (const c of dels) {
+      if (c.on && (RES.del[c.id] || 0) < 0) { c.on = false; ch = true; }
+      else if (!c.on) { const va = RES.node(c.id + ':a'), vb = RES.node(c.id + ':b'); if (va !== null && vb !== null && va - vb > DEL_VF + 1e-6) { c.on = true; ch = true; } }
+    }
+    if (!ch) break;
+  }
+  let burnt = false, dburnt = false;
+  for (const c of S.comps) if (c.type === 'lampe' && (RES.lamp[c.id] || 0) > K().pb) { c.grillee = true; burnt = true; }
+  for (const c of S.comps) if (c.type === 'del' && !c.grillee && (RES.del[c.id] || 0) > DEL_BURN) { c.grillee = true; dburnt = true; }
+  if (dburnt) { flash('Clac ! La DEL a grillé : le courant était trop fort. Il faut la protéger avec une résistance.', 5000); return solve(); }
   if (burnt) { flash('Clac ! La lampe a grillé : il y avait trop de courant.'); return solve(); }
+  for (const c of S.comps) if (c.type === 'multi' && c.mode === 'A' && Math.abs(RES.meter[c.id] || 0) > 5) {
+    if (!c.warn) { c.warn = true; flash("Attention, court-circuit ! L'ampèremètre est branché en dérivation. Il faut le brancher en série.", 5500); } }
+  else if (c.type === 'multi') c.warn = false;
 }
 
 // ---------- Dessins ----------
@@ -310,10 +381,10 @@ function drawPile(c) {
   <ellipse cx="8" cy="4" rx="78" ry="8" fill="#000" opacity=".18"/>
   <polygon points="60,-130 74,-142 74,-12 60,0" fill="#2a2a2a"/><polygon points="60,-130 74,-142 74,-90 60,-78" fill="#6b3511"/>
   <polygon points="-60,-130 -46,-142 74,-142 60,-130" fill="#b9682d"/>
-  <rect x="-60" y="-130" width="120" height="52" fill="url(#gCopper)"/><rect x="-60" y="-78" width="120" height="78" fill="url(#gBlack)"/>
+  <rect x="-60" y="-130" width="120" height="52" fill="${c.v === 1.5 ? '#2f8f5b' : 'url(#gCopper)'}"/><rect x="-60" y="-78" width="120" height="78" fill="url(#gBlack)"/>
   <rect x="-48" y="-68" width="96" height="58" rx="6" fill="#101010" stroke="#2b2b2b"/>
   <text x="0" y="-44" text-anchor="middle" font-size="20" font-weight="700" fill="#f3c24b">pile</text>
-  <text x="0" y="-20" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">4,5 V</text>
+  <text x="0" y="-20" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${c.v === 1.5 ? '1,5' : '4,5'} V</text>
   <text x="${xP}" y="-104" text-anchor="middle" font-size="22" font-weight="700" fill="#2a1406">+</text>
   <text x="${xN}" y="-104" text-anchor="middle" font-size="24" font-weight="700" fill="#2a1406">−</text>
   ${lam(xP, 34)}${lam(xN, 52)}
@@ -322,9 +393,9 @@ function drawPile(c) {
 }
 const heatLevel = (c) => ((c.temp || 0) < 0.35 ? 0 : (c.temp || 0) < 0.7 ? 1 : 2);
 function drawLampe(c) {
-  const P = RES.lamp[c.id] || 0, b = Math.min(1.25, P / P_NOM);
+  const P = RES.lamp[c.id] || 0, b = Math.min(1.25, P / K().pn);
   // éclat perçu : une lampe qui reçoit peu de puissance (en série) brille nettement moins
-  const v = Math.pow(b, 1.8);
+  const v = Math.pow(b, K().ex);
   const on = b > 0.06, fil = !on ? '#555' : v < 0.12 ? '#a8401a' : v < 0.35 ? '#e0702a' : v < 0.7 ? '#ffb04a' : '#fff6c8';
   const bulb = `<g ${c.vissee ? '' : 'transform="translate(0,-10) rotate(-14 9 -30)"'}>
     <rect x="-3" y="-34" width="24" height="18" rx="3" fill="url(#gMetalH)" stroke="#666"/>
@@ -342,7 +413,7 @@ function drawLampe(c) {
   const lv = heatLevel(c), wave = (x) => `<path d="M${x},-108 q7,-9 0,-18 q-7,-9 0,-18"/>`;
   const heat = lv ? `<g class="heatw" stroke="${lv > 1 ? '#ff5a2a' : '#ffa04a'}" stroke-width="${lv > 1 ? 3 : 2.2}" fill="none" stroke-linecap="round" opacity="${lv > 1 ? 0.85 : 0.6}">${lv > 1 ? wave(-12) + wave(9) + wave(30) : wave(-2) + wave(20)}</g>` : '';
   return `<ellipse cx="9" cy="38" rx="118" ry="7" fill="#000" opacity=".15"/>${socle(200)}${borne(-66)}${borne(84)}
-    <ellipse cx="9" cy="-16" rx="18" ry="5" fill="#333"/>${bulb}${heat}`;
+    <ellipse cx="9" cy="-16" rx="18" ry="5" fill="#333"/>${bulb}${heat}${lab(c, 9)}`;
 }
 function drawInter(c) {
   const ang = c.ferme ? -3 : -34;
@@ -389,7 +460,78 @@ function drawObj(c) {
   const ends = objEnds(k).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#1F5F99" stroke-width="2" stroke-dasharray="3 2"/>`).join('');
   return `<g>${g}</g>${ends}<text x="0" y="${k === 'feuille' ? 68 : 46}" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2b2b">${OBJ[k].n}</text>`;
 }
+// étiquette sur l'avant du socle (L1, L2…)
+const lab = (c, x = 9) => (c.label ? `<text x="${x}" y="24" text-anchor="middle" font-size="20" font-weight="700" fill="#1F5F99">${c.label}</text>` : '');
+const BANDS = { 30: ['#e07a1f', '#111', '#111'], 100: ['#7a4a1c', '#111', '#7a4a1c'], 150: ['#7a4a1c', '#2fa84f', '#7a4a1c'] };
+function drawRes(c) {
+  const bd = BANDS[c.r] || ['#7a4a1c', '#111', '#111'];
+  return `<ellipse cx="9" cy="38" rx="98" ry="7" fill="#000" opacity=".15"/>${socle(170)}${borne(-56)}${borne(74)}
+    <path d="M-56,-30 C-56,-50 -40,-52 -28,-52 M46,-52 C60,-52 74,-50 74,-30" stroke="#9aa0a6" stroke-width="3" fill="none"/>
+    <rect x="-30" y="-64" width="78" height="24" rx="11" fill="#e8cfa0" stroke="#a88a52" stroke-width="1.5"/>
+    <rect x="-16" y="-64" width="7" height="24" fill="${bd[0]}"/><rect x="0" y="-64" width="7" height="24" fill="${bd[1]}"/><rect x="16" y="-64" width="7" height="24" fill="${bd[2]}"/><rect x="34" y="-64" width="6" height="24" fill="#c9a227"/>
+    <path d="M-26,-60 h70" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+    <text x="9" y="24" text-anchor="middle" font-size="20" font-weight="700" fill="#222">${c.r} Ω</text>`;
+}
+function drawDel(c) {
+  const I = c.grillee ? 0 : (RES.del[c.id] || 0), on = I > 0.001, v = Math.min(1, I / 0.02);
+  const xa = c.flip ? 74 : -56, xb = c.flip ? -56 : 74; // anode (+, patte longue) / cathode
+  const dome = c.grillee ? '#4a2a2a' : on ? '#ff5a4a' : '#d9534f';
+  return `<ellipse cx="9" cy="38" rx="98" ry="7" fill="#000" opacity=".15"/>${socle(170)}${borne(-56)}${borne(74)}
+    <path d="M${xa},-30 C${xa},-50 ${xa < 9 ? 2 : 16},-52 ${xa < 9 ? 2 : 16},-62" stroke="#9aa0a6" stroke-width="3" fill="none"/>
+    <path d="M${xb},-30 C${xb},-44 ${xb < 9 ? 2 : 16},-46 ${xb < 9 ? 2 : 16},-62" stroke="#9aa0a6" stroke-width="3" fill="none"/>
+    ${on ? `<circle cx="9" cy="-92" r="${26 + 50 * v}" fill="url(#gGlowR)" opacity="${0.35 + 0.65 * v}"/>` : ''}
+    <rect x="-7" y="-66" width="32" height="6" rx="2" fill="${dome}" stroke="#7a1d12"/>
+    <path d="M-4,-62 V-100 A13,13 0 0 1 22,-100 V-62 Z" fill="${dome}" fill-opacity="${on ? 0.95 : 0.8}" stroke="#7a1d12" stroke-width="1.5"/>
+    <path d="M1,-98 v28" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+    ${c.grillee ? '<g class="anim" stroke="#555" stroke-width="3" fill="none" opacity=".7"><path d="M4,-118 q8,-10 0,-20 q-8,-10 0,-20"/><path d="M18,-122 q8,-10 0,-20"/></g>' : ''}
+    <text x="${xa}" y="24" text-anchor="middle" font-size="22" font-weight="700" fill="#c0392b">+</text>
+    <text x="9" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#222">DEL</text>`;
+}
+const fmtN = (x, d) => x.toFixed(d).replace('.', ',').replace('-', '−');
+function meterText(c) {
+  const v = RES.meter[c.id];
+  if (c.mode === 'V') { const x = v || 0; if (Math.abs(x) >= 100) return 'OL'; let t = fmtN(x, 2); if (t.endsWith('0')) t = t.slice(0, -1); return t === '−0,0' ? '0,0' : t; }
+  if (c.mode === 'A') { const x = v || 0; if (Math.abs(x) >= 10) return 'OL'; const t = fmtN(x, Math.abs(x) < 0.0995 ? 3 : 2); return /^−0,0+$/.test(t) ? t.slice(1) : t; }
+  if (c.mode === 'O') { const x = v; if (!isFinite(x) || x > 2e6 || x < 0) return 'OL'; return x < 10 ? fmtN(x, 1) : String(Math.round(x)); }
+  return '';
+}
+const MODES = ['off', 'V', 'A', 'O'], MANG = { off: -100, V: -35, A: 35, O: 100 }, MLAB = { off: 'OFF', V: 'V', A: 'A', O: 'Ω' };
+function drawMulti(c) {
+  const m = c.mode || 'off', txt = meterText(c), unit = m === 'V' ? 'V' : m === 'A' ? 'A' : m === 'O' ? 'Ω' : '';
+  const lbl = MODES.map((k) => { const a = MANG[k] * Math.PI / 180; return `<text x="${(Math.sin(a) * 47).toFixed(1)}" y="${(-140 - Math.cos(a) * 47 + 6).toFixed(1)}" text-anchor="middle" font-size="${k === 'off' ? 13 : 18}" font-weight="700" fill="${k === m ? '#ffe14d' : '#e6e6e6'}">${MLAB[k]}</text>`; }).join('');
+  const jack = (x, red) => `<rect x="${x - 11}" y="-26" width="22" height="16" fill="${red ? '#a51d1d' : '#151515'}"/><ellipse cx="${x}" cy="-10" rx="11" ry="4" fill="${red ? '#a51d1d' : '#151515'}"/>
+    <ellipse cx="${x}" cy="-26" rx="11" ry="4.5" fill="${red ? '#d63b3b' : '#4a4a4a'}"/><ellipse cx="${x}" cy="-26" rx="4" ry="1.8" fill="#000"/>`;
+  return `<ellipse cx="9" cy="38" rx="122" ry="7" fill="#000" opacity=".15"/>
+    <rect x="-92" y="-256" width="184" height="250" rx="18" fill="#f2c200" stroke="#9c7d00" stroke-width="2"/>
+    <rect x="-80" y="-246" width="160" height="226" rx="12" fill="#2b2f33"/>
+    <rect x="-68" y="-236" width="136" height="52" rx="5" fill="${m === 'off' ? '#55604f' : '#d6e8c9'}" stroke="#111" stroke-width="2"/>
+    ${m !== 'off' ? `<text x="34" y="-196" text-anchor="end" font-size="32" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#17241a">${txt}</text><text x="60" y="-196" text-anchor="end" font-size="20" font-weight="700" fill="#17241a">${unit}</text>` : ''}
+    ${lbl}
+    <circle cx="0" cy="-140" r="28" fill="#141414" stroke="#666" stroke-width="2"/>
+    <g transform="rotate(${MANG[m]} 0 -140)"><rect x="-6" y="-170" width="12" height="40" rx="5" fill="#e6e6e6"/><circle cx="0" cy="-163" r="3" fill="#c0392b"/></g>
+    ${socle(200)}${jack(-62, true)}${jack(0, false)}${jack(62, true)}
+    <text x="-62" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#a51d1d">A</text>
+    <text x="0" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#111">COM</text>
+    <text x="62" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#a51d1d">V Ω</text>`;
+}
+function drawPaille(c) {
+  const t = c.temp || 0;
+  if (c.burnt) return `<g opacity=".9">${[[-70, -2, -18], [20, 4, 66]].map(([x0, y0, x1]) => `<path d="M${x0},${y0} q10,-14 20,0 t20,0 q8,-10 ${(x1 - x0 - 40)},2" stroke="#3a3a3a" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+    <ellipse cx="0" cy="6" rx="22" ry="7" fill="#222" opacity=".6"/><circle cx="-4" cy="2" r="3" fill="#ff7a1a" opacity=".6"/></g>
+    <text x="0" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2b2b">Paille de fer (brûlée)</text>`;
+  const col = t > 0.6 ? '#ff7a1a' : t > 0.25 ? '#c4552a' : '#8b9096';
+  const loops = Array.from({ length: 14 }, (_, i) => { const x = -66 + i * 10; return `<path d="M${x},${(i % 3) * 3 - 4} c6,-18 14,-18 12,0 c-2,16 -12,14 -8,-2" fill="none"/>`; }).join('');
+  return `${t > 0.25 ? `<ellipse cx="0" cy="-6" rx="${60 + 50 * t}" ry="${30 + 30 * t}" fill="url(#gHot)" opacity="${Math.min(1, t)}"/>` : ''}
+    <ellipse cx="0" cy="-4" rx="74" ry="22" fill="#7d8287" opacity=".35"/>
+    <g stroke="${col}" stroke-width="2" stroke-linecap="round">${loops}</g>
+    <g stroke="#5f656b" stroke-width="1.2" opacity=".8">${Array.from({ length: 9 }, (_, i) => `<path d="M${-62 + i * 15},8 c10,-22 18,-4 8,-24" fill="none"/>`).join('')}</g>
+    ${t > 0.5 ? '<g class="anim" fill="#ffd34d">' + [[-30, -30], [10, -36], [40, -26], [-5, -44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5"/>`).join('') + '</g>' : ''}
+    ${[[-70, 0], [70, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#1F5F99" stroke-width="2" stroke-dasharray="3 2"/>`).join('')}
+    <text x="0" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2b2b">Paille de fer</text>`;
+}
 function bbox(c) {
+  if (c.type === 'multi') return [-100, -262, 220, 300];
+  if (c.type === 'paille') return [-84, -50, 168, 100];
   if (c.type === 'pile') return [-66, -190, 146, 196];
   if (c.type === 'lampe') return [-104, -104, 230, 142];
   if (c.type === 'objet') return [-120, -55, 240, 115];
@@ -421,7 +563,6 @@ function cabPath(w) {
   const LEN = w.len ? Math.max(w.len, d) : CAB_LEN, sag = Math.max(w.len ? 10 : 18, Math.min(170, Math.sqrt(Math.max(LEN * LEN - d * d, 0)) * 0.42));
   const t = d > 1 ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 1, y: 0 };
   const m = { x: (a.x + b.x) / 2, y: w.lift ? Math.min(a.y, b.y) - w.lift : Math.max(a.y, b.y) * 0.35 + (a.y + b.y) / 2 * 0.65 + sag };
-  if (w.mo) { m.x += w.mo.x; m.y += w.mo.y; } w._m = m;
   const k = 34 + Math.min(60, d * 0.12), h = 18 + d * 0.22;
   return `M${a.x},${a.y} C${a.x + ua.x * k},${a.y + ua.y * k} ${m.x - t.x * h},${m.y - t.y * h * 0.3} ${m.x},${m.y} S${b.x + ub.x * k},${b.y + ub.y * k} ${b.x},${b.y}`;
 }
@@ -433,7 +574,7 @@ function render() {
   out.push(`<rect x="-200" y="-200" width="1800" height="1220" fill="url(#gBench)"/>`);
   const comps = [...S.comps].sort((p, q) => p.y - q.y);
   for (const c of comps) {
-    const body = c.type === 'pile' ? drawPile(c) : c.type === 'lampe' ? drawLampe(c) : c.type === 'inter' ? drawInter(c) : c.type === 'moteur' ? drawMoteur(c) : drawObj(c);
+    const body = c.type === 'pile' ? drawPile(c) : c.type === 'lampe' ? drawLampe(c) : c.type === 'inter' ? drawInter(c) : c.type === 'moteur' ? drawMoteur(c) : c.type === 'res' ? drawRes(c) : c.type === 'del' ? drawDel(c) : c.type === 'multi' ? drawMulti(c) : c.type === 'paille' ? drawPaille(c) : drawObj(c);
     const [bx, by, bw, bh] = bbox(c);
     const sel = S.sel && S.sel.comp === c.id ? `<rect x="${bx - 6}" y="${by - 6}" width="${bw + 12}" height="${bh + 12}" rx="12" fill="none" stroke="#1F5F99" stroke-width="3" stroke-dasharray="8 6"/>` : '';
     out.push(`<g transform="translate(${c.x},${c.y})"><rect data-act="body" data-id="${c.id}" x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="transparent" style="cursor:move"/>${sel}<g style="pointer-events:none">${body}</g></g>`);
@@ -442,6 +583,7 @@ function render() {
   for (const c of comps) {
     if (c.type === 'lampe') out.push(`<g transform="translate(${c.x},${c.y})"><g ${c.vissee ? '' : 'transform="translate(0,-10) rotate(-14 9 -30)"'}><rect data-act="bulb" data-id="${c.id}" x="-24" y="-100" width="66" height="84" fill="transparent" style="cursor:pointer"/></g></g>`);
     if (c.type === 'inter') out.push(`<g transform="translate(${c.x},${c.y}) rotate(${c.ferme ? -3 : -34} -29 -30)"><rect data-act="lever" data-id="${c.id}" x="-12" y="-56" width="106" height="44" fill="transparent" style="cursor:pointer"/></g>`);
+    if (c.type === 'multi') out.push(`<g transform="translate(${c.x},${c.y})"><circle data-act="knob" data-id="${c.id}" cx="0" cy="-140" r="56" fill="transparent" style="cursor:pointer"/></g>`);
   }
   const showT = drag && drag.kind === 'end';
   if (showT) for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2"/>`); }
@@ -453,16 +595,13 @@ function render() {
       <path d="${d}" fill="none" stroke="#e8a060" stroke-width="2.4" stroke-dasharray="7 3" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="#ffe0b8" stroke-width="1" stroke-opacity=".9" transform="translate(-0.8,-0.8)"/>
       ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
-      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="${COARSE ? 30 : 22}" style="cursor:grab"/>
-      ${selw ? `<circle cx="${w._m.x}" cy="${w._m.y}" r="13" fill="#fff" stroke="#1F5F99" stroke-width="4" style="pointer-events:none"/>` : ''}
-      <circle data-act="cab" data-cab="${w.id}" cx="${w._m.x}" cy="${w._m.y}" r="${COARSE ? 30 : 20}" fill="transparent" style="cursor:grab"/>`); continue; }
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`); continue; }
+    if (LV4() && Math.abs(RES.cab[w.id] || 0) > 5) out.push(`<path d="${d}" fill="none" stroke="#ff6a1a" stroke-width="18" stroke-opacity=".45" stroke-linecap="round"/>`);
     out.push(`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="9"/>
       <path d="${d}" fill="none" stroke="${w.color}" stroke-width="6" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" transform="translate(-1.5,-1.5)"/>
       ${selw ? `<path d="${d}" fill="none" stroke="#1F5F99" stroke-width="12" stroke-opacity=".35"/>` : ''}
-      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="${COARSE ? 30 : 22}" style="cursor:grab"/>
-      ${selw ? `<circle cx="${w._m.x}" cy="${w._m.y}" r="13" fill="#fff" stroke="#1F5F99" stroke-width="4" style="pointer-events:none"/>` : ''}
-      <circle data-act="cab" data-cab="${w.id}" cx="${w._m.x}" cy="${w._m.y}" r="${COARSE ? 30 : 20}" fill="transparent" style="cursor:grab"/>
+      <path data-act="cab" data-cab="${w.id}" d="${d}" fill="none" stroke="transparent" stroke-width="22" style="cursor:pointer"/>
       ${S.cur && Math.abs(RES.cab[w.id] || 0) > 0.004 ? `<path id="cur-${w.id}" d="${d}" fill="none" stroke="none" style="pointer-events:none"/>` : ''}`);
   }
   const depth = (e, n = 0) => (e.term && e.term[0] === 'w' && n < 12 ? 1 + depth(endRef(e.term) || {}, n + 1) : 0);
@@ -486,7 +625,7 @@ function renderSel() {
   } else {
     const c = byId(S.sel.comp); if (!c) { S.sel = null; selbox.style.display = 'none'; return; }
     if (c.type === 'pile') {
-      title = 'Pile 4,5 V';
+      title = 'Pile ' + (c.v === 1.5 ? '1,5' : '4,5') + ' V';
       if (c.scotchP || c.scotchN) acts.push(['Nettoyer la borne', () => { c.scotchP = c.scotchN = false; flash('La borne est propre : le métal touche à nouveau la pince.', 2500); }]);
       acts.push(['Tourner la pile', () => { c.flip = !c.flip; const sw = { p: 'n', n: 'p' }; for (const w of S.cables) for (const e of [w.a, w.b]) if (e.term && e.term[0] !== 'w') { const [id, k] = e.term.split(':'); if (+id === c.id) e.term = id + ':' + sw[k]; } }], ['Changer la pile', () => { c.usee = false; c.heat = 0; }]);
       if (S.prof) acts.push(['Salir la borne +', () => { c.scotchP = !c.scotchP; }], ['Salir la borne −', () => { c.scotchN = !c.scotchN; }], ['Pile usée', () => { c.usee = true; }]);
@@ -497,6 +636,10 @@ function renderSel() {
       if (S.prof) acts.push(['Lampe grillée', () => { c.grillee = true; }]);
     } else if (c.type === 'inter') { title = 'Interrupteur'; acts.push([c.ferme ? "Ouvrir l'interrupteur" : "Fermer l'interrupteur", () => { c.ferme = !c.ferme; }]); }
     else if (c.type === 'moteur') title = 'Moteur';
+    else if (c.type === 'res') title = 'Résistance ' + c.r + ' Ω';
+    else if (c.type === 'del') { title = 'DEL (la borne + est la patte longue)'; acts.push(['Retourner la DEL', () => { c.flip = !c.flip; const sw = { a: 'b', b: 'a' }; for (const w of S.cables) for (const e of [w.a, w.b]) if (e.term && e.term[0] !== 'w') { const [id, k] = e.term.split(':'); if (+id === c.id) e.term = id + ':' + sw[k]; } }]); if (c.grillee) acts.push(['Changer la DEL', () => { c.grillee = false; }]); }
+    else if (c.type === 'multi') { title = 'Multimètre'; acts.push(['Position V (voltmètre)', () => { c.mode = 'V'; }], ['Position A (ampèremètre)', () => { c.mode = 'A'; }], ['Position Ω (ohmmètre)', () => { c.mode = 'O'; }], ['Éteindre', () => { c.mode = 'off'; }]); }
+    else if (c.type === 'paille') { title = 'Paille de fer'; if (c.burnt) acts.push(['Changer la paille de fer', () => { c.burnt = false; c.temp = 0; }]); }
     else title = OBJ[c.kind].n;
   }
   acts.push(['Ranger dans la boîte', () => remove(S.sel)]);
@@ -522,21 +665,12 @@ function flash(t, ms = 3500) { msgEl.textContent = t; msgEl.style.display = 'blo
 
 // ---------- Ajout d'éléments ----------
 const SPOTS = [[200, 390], [500, 420], [330, 600], [680, 600], [450, 250], [200, 250], [700, 300], [560, 500]];
-function freeSpot(cable) {
-  // première place libre dans la partie visible du plan (de gauche à droite, de haut en bas)
-  const k = VB.w / (svg.getBoundingClientRect().width || 1120); // place des boutons de zoom à droite
-  const x0 = VB.x + 120, x1 = VB.x + VB.w - 130 - 58 * k, y0 = VB.y + (cable ? 110 : 210), y1 = VB.y + VB.h - (cable ? 150 : 50);
-  const nx = Math.max(1, Math.floor((x1 - x0) / 250) + 1), ny = Math.max(1, Math.floor((y1 - y0) / 220) + 1);
-  const mids = S.cables.map((w) => { const A = endPos(w.a), B = endPos(w.b); return { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }; });
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const x = nx > 1 ? x0 + i * (x1 - x0) / (nx - 1) : (x0 + x1) / 2, y = ny > 1 ? y0 + j * (y1 - y0) / (ny - 1) : (y0 + y1) / 2;
-    if (S.comps.every((c) => Math.abs(c.x - x) > 235 || (cable ? (y < c.y - 220 || y > c.y + 120) : Math.abs(c.y - y) > 215)) && mids.every((m) => Math.abs(m.x - x) > 200 || Math.abs(m.y - y) > 150)) return { x: Math.round(x), y: Math.round(y) };
-  }
-  const s = SPOTS[S.spawn % SPOTS.length]; S.spawn++; const q = inView(s[0], s[1]); return { x: q.x + ((S.spawn / SPOTS.length) | 0) * 24, y: q.y };
-}
+function freeSpot() { const s = SPOTS[S.spawn % SPOTS.length]; S.spawn++; return { x: s[0] + ((S.spawn / SPOTS.length) | 0) * 24, y: s[1] }; }
 function add(type, props = {}, at) {
-  const p = at || freeSpot();
-  const c = Object.assign({ id: S.id++, type, x: p.x, y: p.y }, type === 'lampe' ? { vissee: true, grillee: false } : type === 'inter' ? { ferme: false } : type === 'pile' ? { usee: false, scotchP: false, scotchN: false, heat: 0 } : {}, props);
+  const nm = S.comps.filter((c) => c.type === 'multi').length;
+  const p = at || (type === 'multi' ? { x: 990 - (nm % 3) * 235, y: 615 } : freeSpot());
+  const c = Object.assign({ id: S.id++, type, x: p.x, y: p.y }, type === 'lampe' ? { vissee: true, grillee: false } : type === 'inter' ? { ferme: false } : type === 'pile' ? { usee: false, scotchP: false, scotchN: false, heat: 0, v: 4.5 }
+    : type === 'del' ? { grillee: false, flip: false } : type === 'multi' ? { mode: 'off' } : type === 'paille' ? { burnt: false, temp: 0 } : type === 'res' ? { r: 100 } : {}, props);
   S.comps.push(c); return c;
 }
 let colI = 0;
@@ -552,7 +686,29 @@ function freeCables(n, x0 = 1190, y0 = 170) { for (let i = 0; i < n; i++) addCab
 function scenario(v) {
   S.scn = v;
   S.comps = []; S.cables = []; S.sel = null; S.spawn = 0; colI = 0; msgEl.style.display = 'none';
+  const tight = (w, lift) => { const A = endPos(w.a), B = endPos(w.b); w.len = Math.hypot(A.x - B.x, A.y - B.y) + 50; if (lift) w.lift = lift; return w; };
   if (v === 'libre') { /* plan vide */ }
+  else if (v === 'q5cc') {
+    const p = add('pile', {}, { x: 230, y: 470 }), pf = add('paille', {}, { x: 640, y: 560 });
+    addCable(T(p, 'p'), F(520, 380), COLORS[0]); addCable(T(p, 'n'), F(700, 380), COLORS[1]);
+    flash('Je relie les deux bornes de la pile avec la paille de fer : j\'accroche une pince à chaque bout de la paille.', 6000);
+  }
+  else if (v === 'q7a') {
+    // version 1 : deux lampes en série (même disposition que le schéma)
+    const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 430, y: 300 }), l1 = add('lampe', { label: 'L1' }, { x: 790, y: 330 }), l2 = add('lampe', { label: 'L2' }, { x: 520, y: 620 });
+    add('multi', {}, { x: 990, y: 615 });
+    tight(addCable(T(p, 'p'), T(it, 'a'), '#d62f2f')); tight(addCable(T(it, 'b'), T(l1, 'a'), '#d62f2f'));
+    tight(addCable(T(l1, 'b'), T(l2, 'b'), '#2fa84f')); tight(addCable(T(l2, 'a'), T(p, 'n'), '#222'));
+  }
+  else if (v === 'q7b') {
+    // version 2 : deux lampes en dérivation ; la lampe 1 n'a qu'un câble sur chaque borne
+    const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 420, y: 300 }), l1 = add('lampe', { label: 'L1' }, { x: 700, y: 330 }), l2 = add('lampe', { label: 'L2' }, { x: 560, y: 620 });
+    add('multi', {}, { x: 990, y: 615 });
+    const R = '#d62f2f', N = '#222';
+    tight(addCable(T(p, 'p'), T(it, 'a'), R)); tight(addCable(T(it, 'b'), T(l2, 'a'), R));
+    tight(addCable(T(l2, 'a'), T(l1, 'a'), R), 60); tight(addCable(T(l1, 'b'), T(l2, 'b'), N));
+    tight(addCable(T(l2, 'b'), T(p, 'n'), N));
+  }
   else if (v === 's9') {
     const p = add('pile', {}, { x: 260, y: 470 }), l = add('lampe', {}, { x: 640, y: 470 });
     addCable(T(p, 'p'), T(l, 'a'), COLORS[0]); addCable(T(l, 'b'), T(p, 'n'), COLORS[1]);
@@ -584,9 +740,17 @@ function scenario(v) {
     addCable(v === 's7-1' ? T(l, 'a') : T(l, 'b'), T(p, 'n'), COLORS[1]);
     if (v === 's7-2') it.ferme = false; if (v === 's7-3') l.vissee = false; if (v === 's7-4') p.scotchP = true; if (v === 's7-d') p.usee = true;
   }
+  const INTRO = { q1: 'Je branche deux lampes en série, puis en dérivation. Je compare leur éclat.',
+    q2: "Je mesure l'intensité : multimètre sur A, bornes A et COM. L'ampèremètre se branche en série.",
+    q3: 'Je mesure la tension : multimètre sur V, bornes V et COM. Le voltmètre se branche en dérivation.',
+    q4: "Je compare l'éclat de la lampe avec et sans résistance. Puis je protège la DEL avec la résistance de 150 Ω.",
+    q5: "Je fais fonctionner la lampe, puis le moteur : quelle énergie produisent-ils ?",
+    q6: 'Je mesure U et I aux bornes de la résistance de 100 Ω. Je peux aussi mesurer R avec le multimètre sur Ω, hors du circuit.',
+    q7a: 'Version 1 — Je dis si les lampes sont en série ou en dérivation. Je mesure la tension aux bornes de la lampe L1.',
+    q7b: "Version 2 — Je dis si les lampes sont en série ou en dérivation. Je mesure l'intensité dans la branche de la lampe L1." };
+  if (INTRO[v]) flash(INTRO[v], 6500);
   palette();
   update();
-  fitView();
 }
 
 // ---------- Glisser-déposer ----------
@@ -608,40 +772,11 @@ function nearestTerm(p, exclude, w, k) {
 }
 let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 const VB0 = { x: 0, y: 0, w: 1120, h: 656 }; let VB = { ...VB0 };
-// la vue s'adapte à la forme de l'écran (pas de bandes vides, en hauteur comme en largeur)
-const ratio = () => { const r = svg.getBoundingClientRect(); return r.width > 10 && r.height > 10 ? r.height / r.width : 656 / 1120; };
-const WORLD = { x0: -180, y0: -180, x1: 1580, y1: 1000 };
-const setVB = () => {
-  const r = ratio(), maxW = Math.max(1200, 840 / r);
-  VB.w = Math.max(240, Math.min(maxW, VB.w)); VB.h = VB.w * r;
-  const fx = (lo, hi, v, s) => (s >= hi - lo ? (lo + hi - s) / 2 : Math.max(lo, Math.min(hi - s, v)));
-  VB.x = fx(WORLD.x0, WORLD.x1, VB.x, VB.w); VB.y = fx(WORLD.y0, WORLD.y1, VB.y, VB.h);
-  svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
-};
-// cadrer : tout le montage visible, le plus grand possible
-function fitView() {
-  const r = ratio(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const inc = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
-  // ce qui est réellement dessiné (câbles avec leur courbe compris), en coordonnées du plan
-  const M = svg.getScreenCTM(); if (M) { const I = M.inverse(), P = svg.createSVGPoint();
-    const toU = (x, y) => { P.x = x; P.y = y; return P.matrixTransform(I); };
-    [...world.children].slice(1).forEach((el) => { const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
-      const A = toU(r.left, r.top), B = toU(r.right, r.bottom); if (A.x > 1150) return; inc(A.x, A.y); inc(Math.min(B.x, 1150), B.y); }); }
-  if (!isFinite(x0)) { // plan vide
-    if (r > 1) { VB = { x: 560 - 330, y: 0, w: 660, h: 0 }; VB.y = 360 - 330 * r; } else VB = { ...VB0 };
-    setVB(); return;
-  }
-  const m = 24; x0 -= m; y0 -= m; x1 += m; y1 += m;
-  const w = Math.max(x1 - x0, (y1 - y0) / r, r > 1 ? 560 : 700);
-  VB = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * r / 2, w, h: w * r }; setVB();
-}
-// position d'un point du plan (0–1120 × 0–656) ramenée dans la partie visible
-const inView = (x, y, mx = 110, my = 120) => ({ x: Math.round(VB.x + mx + (x / 1120) * Math.max(0, VB.w - 2 * mx)), y: Math.round(VB.y + my + (y / 656) * Math.max(0, VB.h - 2 * my)) });
-const zoomBy = (f, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2) => { const nw = Math.max(240, VB.w * f), k = nw / VB.w; VB.x = cx - (cx - VB.x) * k; VB.y = cy - (cy - VB.y) * k; VB.w = nw; setVB(); };
+const setVB = () => { VB.w = Math.max(300, Math.min(1120, VB.w)); VB.h = VB.w * 656 / 1120; VB.x = Math.max(-60, Math.min(1180 - VB.w, VB.x)); VB.y = Math.max(-40, Math.min(696 - VB.h, VB.y)); svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`); };
+const zoomBy = (f, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2) => { const nw = Math.max(300, Math.min(1120, VB.w * f)), k = nw / VB.w; VB.x = cx - (cx - VB.x) * k; VB.y = cy - (cy - VB.y) * k; VB.w = nw; setVB(); };
 document.getElementById('zin').onclick = () => zoomBy(0.75);
 document.getElementById('zout').onclick = () => zoomBy(1 / 0.75);
-document.getElementById('zreset').onclick = () => fitView();
-let rzT = 0, lastPortrait = null; new ResizeObserver(() => { clearTimeout(rzT); rzT = setTimeout(() => { const po = ratio() > 1; if (po !== lastPortrait) { lastPortrait = po; fitView(); } else { const cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2; setVB(); VB.x = cx - VB.w / 2; VB.y = cy - VB.h / 2; setVB(); } }, 120); }).observe(document.getElementById('bench'));
+document.getElementById('zreset').onclick = () => { VB = { ...VB0 }; setVB(); };
 const PTRS = new Map(); let pinch = null;
 const scale = () => VB.w / svg.getBoundingClientRect().width;
 svg.addEventListener('pointerdown', (e) => { PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PTRS.size === 2) { const [a, b] = [...PTRS.values()]; const P = pt({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }); pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), w0: VB.w, c: P }; if (drag && drag.kind === 'pan') drag = null; } }, true);
@@ -653,12 +788,12 @@ const ptrUp = (e) => { PTRS.delete(e.pointerId); if (PTRS.size < 2) pinch = null
 svg.addEventListener('pointerup', ptrUp, true); svg.addEventListener('pointercancel', ptrUp, true);
 svg.addEventListener('pointerdown', (e) => {
   if (pinch) return;
-  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (true) { try { svg.setPointerCapture(e.pointerId); } catch (_) {} drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
+  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (VB.w < 1119) { svg.setPointerCapture(e.pointerId); drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
   const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
-  if (act === 'body' || act === 'bulb' || act === 'lever') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
+  if (act === 'body' || act === 'bulb' || act === 'lever' || act === 'knob') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
   else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en); en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
-  else if (act === 'term') { const c = byId(+t.dataset.term.split(':')[0]); drag = { kind: 'comp', act: 'body', c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
-  else if (act === 'cab') { const w = cabById(+t.dataset.cab); S.sel = { cab: w.id }; drag = { kind: 'bend', w, mo0: { ...(w.mo || { x: 0, y: 0 }) }, x0: p.x, y0: p.y, moved: false }; }
+  else if (act === 'term') { if (ACC && (ACC.it.cable || 0) - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: t.dataset.term }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
+  else if (act === 'cab') { S.sel = { cab: +t.dataset.cab }; drag = null; }
   render();
 });
 svg.addEventListener('pointermove', (e) => {
@@ -667,18 +802,17 @@ svg.addEventListener('pointermove', (e) => {
   const p = pt(e);
   if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
   if (!drag.moved) return;
-  if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(200, Math.min(640, p.y - drag.dy)); }
-  else if (drag.kind === 'bend') { let x = drag.mo0.x + p.x - drag.x0, y = drag.mo0.y + p.y - drag.y0; const L = Math.hypot(x, y); if (L > 320) { x *= 320 / L; y *= 320 / L; } drag.w.mo = { x, y }; }
+  if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(Math.max(200, -bbox(drag.c)[1] + 20), Math.min(640, p.y - drag.dy)); }
   else { drag.en.x = p.x - drag.dx; drag.en.y = p.y - drag.dy; }
   later();
 });
 function endDrag(e) {
   if (!drag) return; const d = drag; drag = null; if (d.kind === 'pan') return; const p = pt(e);
-  if (d.kind === 'bend') { render(); return; }
   if (d.kind === 'comp') {
     if (!d.moved) {
       if (d.act === 'bulb') d.c.vissee = !d.c.vissee;
       else if (d.act === 'lever') d.c.ferme = !d.c.ferme;
+      else if (d.act === 'knob') d.c.mode = MODES[(MODES.indexOf(d.c.mode || 'off') + 1) % MODES.length];
       S.sel = { comp: d.c.id };
     } else if (inBin(p)) remove({ comp: d.c.id });
     else S.sel = { comp: d.c.id };
@@ -716,14 +850,20 @@ function tick(now) {
   for (const c of S.comps) {
     if (c.type === 'moteur') { const I = RES.mot[c.id] || 0; if (Math.abs(I) > 0.08) { c.ang = ((c.ang || 0) + Math.sign(I) * Math.min(1, (Math.abs(I) - 0.06) * 2.2) * 900 * dt) % 360; const el = document.getElementById('rot-' + c.id); if (el) el.setAttribute('transform', `rotate(${c.ang} 9 -74)`); } }
     if (c.type === 'lampe') {
-      const target = c.vissee && !c.grillee ? Math.min(1, (RES.lamp[c.id] || 0) / P_NOM) : 0, t0 = c.temp || 0, lv = heatLevel(c);
+      const target = c.vissee && !c.grillee ? Math.min(1, (RES.lamp[c.id] || 0) / K().pn) : 0, t0 = c.temp || 0, lv = heatLevel(c);
       c.temp = target > t0 ? t0 + (target - t0) * Math.min(1, dt / 28) : t0 + (target - t0) * Math.min(1, dt / 16);
       if (heatLevel(c) !== lv) later();
+    }
+    if (c.type === 'paille' && !c.burnt) {
+      const I = Math.abs(RES.paille[c.id] || 0), t0 = c.temp || 0, lv0 = Math.round(t0 * 5);
+      c.temp = I > 1 ? t0 + dt * 0.32 : Math.max(0, t0 - dt * 0.2);
+      if (c.temp >= 1) { c.burnt = true; c.temp = 0; flash('La paille de fer a rougi puis brûlé : un court-circuit peut provoquer un incendie !', 5500); update(); }
+      else if (Math.round(c.temp * 5) !== lv0) later();
     }
     if (c.type === 'pile') {
       const hot = (RES.pile[c.id] || 0) > 2;
       const s7 = S.scn && S.scn.startsWith('s7'); // séance 7 : la panne reste à trouver, sans message qui la donne
-      if (hot) { if (!c.heat && !s7) flash('Attention, court-circuit ! La pile chauffe : il faut vite débrancher.', 4000); c.heat = (c.heat || 0) + dt; if (c.heat > 10 && !c.usee && !s7) { c.usee = true; c.heat = 0; flash('La pile a trop chauffé : elle est usée. Il faut la changer.', 4500); update(); } }
+      if (hot) { if (!c.heat && !s7) flash(LV4() ? 'Attention, court-circuit ! La pile et le fil chauffent : il faut vite débrancher.' : 'Attention, court-circuit ! La pile chauffe : il faut vite débrancher.', 4000); c.heat = (c.heat || 0) + dt; if (c.heat > 10 && !c.usee && !s7) { c.usee = true; c.heat = 0; flash('La pile a trop chauffé : elle est usée. Il faut la changer.', 4500); update(); } }
       else if (c.heat) c.heat = 0;
     }
   }
@@ -738,15 +878,25 @@ const ICONS = {
   moteur: '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><circle cx="29" cy="15" r="11" fill="#b9bec3" stroke="#666"/><text x="29" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#444">M</text></svg>',
   cable: '<svg viewBox="0 0 58 40"><path d="M12,30 C12,2 46,2 46,30" stroke="#d62f2f" stroke-width="4" fill="none"/><rect x="9" y="28" width="6" height="9" fill="#d62f2f"/><rect x="43" y="28" width="6" height="9" fill="#d62f2f"/></svg>',
 };
-const ITEMS = [['pile', 'Pile 4,5 V'], ['lampe', 'Lampe'], ['inter', 'Interrupteur'], ['moteur', 'Moteur'], ['cable', 'Câble croco']];
+ICONS.pile15 = ICONS.pile.replace('#c06a2b', '#2f8f5b');
+ICONS.res = '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><path d="M12,26 V18 H18 M40,18 H46 V26" stroke="#888" stroke-width="2" fill="none"/><rect x="18" y="12" width="22" height="12" rx="5" fill="#e8cfa0" stroke="#a88a52"/><rect x="22" y="12" width="3" height="12" fill="#7a4a1c"/><rect x="28" y="12" width="3" height="12" fill="#111"/><rect x="34" y="12" width="3" height="12" fill="#7a4a1c"/></svg>';
+ICONS.del = '<svg viewBox="0 0 58 40"><rect x="6" y="28" width="46" height="9" fill="#a3a3a3"/><path d="M24,28 V22 M34,28 V22" stroke="#888" stroke-width="2"/><path d="M22,22 V10 A7,7 0 0 1 36,10 V22 Z" fill="#e8483c" stroke="#7a1d12"/></svg>';
+ICONS.multi = '<svg viewBox="0 0 58 40"><rect x="15" y="1" width="28" height="38" rx="4" fill="#f2c200" stroke="#9c7d00"/><rect x="19" y="4" width="20" height="9" fill="#d6e8c9"/><circle cx="29" cy="22" r="5" fill="#222"/><circle cx="21" cy="33" r="2.4" fill="#d63b3b"/><circle cx="29" cy="33" r="2.4" fill="#222"/><circle cx="37" cy="33" r="2.4" fill="#d63b3b"/></svg>';
+ICONS.paille = '<svg viewBox="0 0 58 40"><g fill="none" stroke="#8b9096" stroke-width="2">' + Array.from({ length: 8 }, (_, i) => `<path d="M${8 + i * 5},26 c3,-12 8,-12 7,0 c-1,9 -7,8 -5,-1"/>`).join('') + '</g></svg>';
+ICONS.nu = '<svg viewBox="0 0 58 40"><path d="M12,30 C12,2 46,2 46,30" stroke="#c87533" stroke-width="3" fill="none" stroke-dasharray="5 2"/><rect x="9" y="28" width="6" height="9" fill="#a7adb2"/><rect x="43" y="28" width="6" height="9" fill="#a7adb2"/></svg>';
+['res30', 'res100', 'res150'].forEach((k) => { ICONS[k] = ICONS.res; });
+const ITEMS = [['pile', 'Pile 4,5 V'], ['pile15', 'Pile 1,5 V'], ['lampe', 'Lampe'], ['inter', 'Interrupteur'], ['moteur', 'Moteur'], ['res30', 'Résistance 30 Ω'], ['res100', 'Résistance 100 Ω'], ['res150', 'Résistance 150 Ω'], ['del', 'DEL'], ['multi', 'Multimètre'], ['paille', 'Paille de fer'], ['cable', 'Câble croco'], ['nu', 'Fil sans gaine']];
+const itemKey = (c) => (c.type === 'pile' ? (c.v === 1.5 ? 'pile15' : 'pile') : c.type === 'res' ? 'res' + c.r : c.type);
 const itemsEl = document.getElementById('items');
-const used = (k) => (k === 'cable' ? S.cables.length : S.comps.filter((c) => c.type === k).length);
+const used = (k) => (k === 'cable' ? S.cables.filter((w) => !w.bare).length : k === 'nu' ? S.cables.filter((w) => w.bare).length : S.comps.filter((c) => itemKey(c) === k).length);
 function palette() {
   if (!ACC) return;
-  itemsEl.innerHTML = ITEMS.filter(([k]) => ACC.it[k]).map(([k, n]) => { const r = ACC.it[k] - used(k); return `<button data-k="${k}" ${r > 0 ? '' : 'disabled'}>${ICONS[k]}<span>${n}</span><span class="small">${r > 0 ? 'il en reste ' + r : 'plus dans la boîte'}</span></button>`; }).join('');
+  itemsEl.innerHTML = ITEMS.filter(([k]) => ACC.it[k]).map(([k, n]) => { const r = ACC.it[k] - used(k); return `<button data-k="${k}" ${r > 0 ? '' : 'disabled'}>${ICONS[k]}<span>${n}</span><span class="small">${r === Infinity ? 'illimité' : r > 0 ? 'il en reste ' + r : 'plus dans la boîte'}</span></button>`; }).join('');
   itemsEl.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     const k = b.dataset.k; if (ACC.it[k] - used(k) <= 0) return;
-    if (k === 'cable') { const q = freeSpot(true); addCable(F(q.x - 52, q.y), F(q.x + 52, q.y)); }
+    if (k === 'cable' || k === 'nu') { const n = S.cables.length % 6, cx = n < 3 ? 830 : 975, cy = 140 + (n % 3) * 150; const w = addCable(F(cx, cy), F(cx + 105, cy), k === 'nu' ? '#c87533' : undefined); if (k === 'nu') w.bare = true; }
+    else if (k === 'pile15') S.sel = { comp: add('pile', { v: 1.5 }).id };
+    else if (k.startsWith('res')) S.sel = { comp: add('res', { r: +k.slice(3) }).id };
     else S.sel = { comp: add(k).id };
     update();
   }));
@@ -757,37 +907,59 @@ const objSel = document.getElementById('obj');
 objSel.innerHTML = Object.entries(OBJ).map(([k, o]) => `<option value="${k}">${o.n}</option>`).join('');
 document.getElementById('addobj').onclick = () => { if (S.comps.some((c) => c.type === 'objet' && c.kind === objSel.value)) return; S.sel = { comp: add('objet', { kind: objSel.value }, { x: 190 + (S.comps.filter((c) => c.type === 'objet').length % 4) * 245, y: 610 }).id }; update(); };
 const scenEl = document.getElementById('scen');
-document.getElementById('load').onclick = () => { scenario('libre'); if (scenEl.querySelector('option[value=""]')) scenEl.value = ''; };
+document.getElementById('load').onclick = () => { scenario(S.scn || 'libre'); };
 scenEl.onchange = () => scenario(scenEl.value);
 const gate = document.getElementById('gate'), codeEl = document.getElementById('code'), gerr = document.getElementById('gerr');
-function enter(acc) {
-  ACC = acc; menu.classList.remove('open'); S.prof = false; S.cur = false; curB.classList.remove('on'); curB.setAttribute('aria-pressed', 'false'); curB.style.display = acc.cur ? '' : 'none'; schB.style.display = acc.cur && (acc.prof || !acc.sc.some((k) => k.startsWith('s7'))) ? '' : 'none'; document.getElementById('prof').checked = false;
-  document.getElementById('seance').textContent = acc.t;
-  scenEl.innerHTML = (acc.sc.length > 1 ? '<option value="" disabled>Plan vide</option>' : '') + acc.sc.map((k) => `<option value="${k}">${SCN[k]}</option>`).join('');
-  scenEl.value = acc.sc[0] === 'libre' && acc.sc.length > 1 ? 'libre' : acc.sc[0];
+const gchoose = document.getElementById('gchoose'), gcode = document.getElementById('gcode'), gchg = document.getElementById('gchg');
+const LBL = { '5e': 'Je suis en 5e', '4e': 'Je suis en 4e' };
+function showChoose() { CHOICE = null; gchoose.style.display = 'flex'; gcode.style.display = 'none'; gerr.textContent = ''; gchoose.querySelector('button').focus(); }
+function showCode(lv) {
+  CHOICE = lv; gchoose.style.display = 'none'; gcode.style.display = 'flex'; gerr.textContent = ''; codeEl.value = '';
+  glab.textContent = lv === 'prof' ? 'Code professeur :' : `${lv} — j'écris le code de la séance donné par mon professeur :`;
+  gchg.style.display = ''; codeEl.focus();
+}
+gchoose.querySelectorAll('button').forEach((b) => (b.onclick = () => showCode(b.dataset.lv)));
+gchg.onclick = showChoose;
+function enter(h) {
+  const acc = ACCESS[h]; CURH = h;
+  ACC = PROF ? Object.assign({}, acc, { prof: true }) : acc;
+  menu.classList.remove('open'); S.prof = false; S.cur = false; curB.classList.remove('on'); curB.setAttribute('aria-pressed', 'false');
+  curB.style.display = acc.cur || PROF ? '' : 'none';
+  schB.style.display = (acc.cur || PROF) && (PROF || !acc.noSch) ? '' : 'none';
+  document.getElementById('prof').checked = false;
+  document.getElementById('seance').textContent = h === PROF_H ? 'Professeur · Atelier libre' : `${acc.lv} · ${acc.t}`;
+  scenEl.innerHTML = acc.sc.map((k) => `<option value="${k}">${SCN[k]}</option>`).join('');
+  scenEl.value = acc.sc[0];
   scenEl.style.display = acc.sc.length > 1 ? '' : 'none';
   document.getElementById('objbox').style.display = acc.obj ? 'contents' : 'none';
-  document.getElementById('profl').style.display = acc.prof ? '' : 'none';
-  document.getElementById('clear').style.display = acc.prof ? '' : 'none';
-  palette(); scenario(acc.sc[0] === 'libre' && acc.sc.length > 1 ? 'libre' : acc.sc[0]);
+  document.getElementById('profl').style.display = PROF ? '' : 'none';
+  document.getElementById('clear').style.display = PROF ? '' : 'none';
+  palette(); scenario(acc.sc[0]);
   gate.style.display = 'none';
 }
 document.getElementById('gform').onsubmit = (e) => {
-  e.preventDefault(); const acc = ACCESS[fnv(norm(codeEl.value))];
-  const hsh = fnv(norm(codeEl.value));
-  if (acc && (!WANT || hsh === WANT || acc.prof)) { gerr.textContent = ''; codeEl.value = ''; UNLOCKED.add(hsh); if (acc.prof) ORDER.forEach((h) => UNLOCKED.add(h)); enter(WANT && acc.prof ? ACCESS[WANT] : acc); WANT = null; }
-  else if (acc) { gerr.textContent = "Ce code est celui d'une autre séance."; codeEl.select(); } else { gerr.textContent = "Ce code n'est pas le bon. Je vérifie et je recommence."; codeEl.select(); }
+  e.preventDefault(); const hsh = fnv(norm(codeEl.value)), acc = ACCESS[hsh];
+  const ok = () => { gerr.textContent = ''; codeEl.value = ''; };
+  if (acc && acc.prof) { ok(); PROF = true; const to = WANT || PROF_H; WANT = null; enter(to); return; }
+  if (!acc) { gerr.textContent = CHOICE === 'prof' ? "Ce n'est pas le code professeur." : "Ce code n'est pas le bon. Je vérifie et je recommence."; codeEl.select(); return; }
+  if (CHOICE === 'prof') { gerr.textContent = "Ce n'est pas le code professeur."; codeEl.select(); return; }
+  if (acc.lv !== CHOICE) { gerr.textContent = `Ce code est un code de ${acc.lv}. Je vérifie ma classe.`; codeEl.select(); return; }
+  if (WANT && hsh !== WANT) { gerr.textContent = "Ce code est celui d'une autre séance."; codeEl.select(); return; }
+  ok(); UNLOCKED.add(hsh); WANT = null; enter(hsh);
 };
 const menu = document.getElementById('menu'), sBtn = document.getElementById('seance'), glab = document.getElementById('glab'), gback = document.getElementById('gback');
 function openMenu() {
-  const list = ORDER.map((h) => [h, ACCESS[h]]);
-  if (ACC && ACC.prof) list.push([3364538678, ACCESS[3364538678]]);
-  menu.innerHTML = list.map(([h, a]) => `<button data-h="${h}" class="${a === ACC ? 'cur' : ''}"><span>${a.t}</span>${UNLOCKED.has(h) || (ACC && ACC.prof) ? '' : '<span class="lock">code demandé</span>'}</button>`).join('');
+  const btn = (h) => { const a = ACCESS[h]; const lab = h === PROF_H ? 'Atelier libre : tout le matériel' : a.t; return `<button data-h="${h}" class="${h === CURH ? 'cur' : ''}"><span>${lab}</span>${PROF || UNLOCKED.has(h) ? '' : '<span class="lock">code demandé</span>'}</button>`; };
+  let html = '';
+  if (PROF) html = '<h3>Professeur</h3>' + btn(PROF_H) + '<h3>4e</h3>' + ORDER['4e'].map(btn).join('') + '<h3>5e</h3>' + ORDER['5e'].map(btn).join('');
+  else html = ORDER[ACC.lv].map(btn).join('');
+  menu.innerHTML = html;
   menu.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     const h = +b.dataset.h; menu.classList.remove('open'); sBtn.setAttribute('aria-expanded', 'false');
-    if (ACCESS[h] === ACC) return;
-    if (UNLOCKED.has(h) || (ACC && ACC.prof)) { const keep = ACC && ACC.prof; enter(ACCESS[h]); if (keep) { ACC = Object.assign({}, ACC, { prof: true }); } return; }
-    WANT = h; glab.textContent = `J'écris le code de la ${ACCESS[h].t.toLowerCase()} :`; gerr.textContent = ''; gback.style.display = '';
+    if (h === CURH) return;
+    if (PROF || UNLOCKED.has(h)) { enter(h); return; }
+    WANT = h; CHOICE = ACC.lv; gchoose.style.display = 'none'; gcode.style.display = 'flex'; gchg.style.display = 'none';
+    glab.textContent = `J'écris le code de la ${ACCESS[h].t.toLowerCase()} :`; gerr.textContent = ''; gback.style.display = '';
     gate.style.display = 'flex'; codeEl.value = ''; codeEl.focus();
   }));
   menu.classList.add('open'); sBtn.setAttribute('aria-expanded', 'true');
@@ -797,12 +969,21 @@ document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) &
 gback.onclick = () => { WANT = null; gate.style.display = 'none'; };
 document.getElementById('clear').onclick = () => { S.comps = []; S.cables = []; S.sel = null; update(); };
 // ---------- Schéma automatique du circuit (une seule boucle) ----------
-function circuitLoop() {
+// éléments qui comptent dans le circuit (multimètre éteint = rien ; voltmètre écarté si skipV)
+function elecComps(pile, skipV) { return S.comps.filter((c) => c !== pile && !(c.type === 'multi' && (c.mode === 'off' || (skipV && c.mode === 'V')))); }
+const labOf = (c) => (c.type === 'res' ? c.r + ' Ω' : c.type === 'paille' ? 'paille de fer' : c.type === 'objet' && OBJ[c.kind] ? OBJ[c.kind].n : c.label || '');
+// symboles ajoutés en 4e, dessinés dans le sens de parcours (ang en degrés) ; f = DEL à l'envers
+function sym4(c, x, y, ang, f, K) {
+  if (c.type === 'multi') { const L = c.mode === 'A' ? 'A' : c.mode === 'V' ? 'V' : 'Ω'; return `<g transform="translate(${x},${y})"><circle r="24" fill="#FFE08A" stroke="${K}" stroke-width="3"/><text y="9" font-size="24" font-weight="700" text-anchor="middle" fill="${K}">${L}</text></g>`; }
+  if (c.type === 'del') return `<g transform="translate(${x},${y}) rotate(${ang + (f ? 180 : 0)})"><rect x="-22" y="-20" width="44" height="40" fill="#fff"/><path d="M-14,-16 L14,0 L-14,16 Z" fill="${K}"/><line x1="15" y1="-17" x2="15" y2="17" stroke="${K}" stroke-width="4"/></g>${c.grillee ? '' : `<g transform="translate(${x},${y})"><path d="M8,-20 L20,-34 M14,-34 h6 v6 M18,-16 L30,-30 M24,-30 h6 v6" stroke="${K}" stroke-width="2.5" fill="none"/></g>`}`;
+  return null;
+}
+function circuitLoop(skipV) {
   const par = new Map(); const f = (x) => { if (!par.has(x)) par.set(x, x); while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
   const u = (a, b) => par.set(f(a), f(b));
   for (const w of S.cables) { u('w' + w.id + ':a', 'w' + w.id + ':b'); for (const k of ['a', 'b']) if (w[k].term) u('w' + w.id + ':' + k, w[k].term); }
   const pile = S.comps.find((c) => c.type === 'pile'); if (!pile) return { err: 'Il n\'y a pas de pile : je ne peux pas dessiner le schéma.' };
-  const edges = S.comps.filter((c) => c !== pile).map((c) => { const t = terms(c); return { c, n: [f(c.id + ':' + t[0].k), f(c.id + ':' + t[1].k)] }; });
+  const edges = elecComps(pile, skipV).map((c) => { const t = ends2(c); return { c, n: [f(c.id + ':' + t[0]), f(c.id + ':' + t[1])] }; });
   const P = f(pile.id + ':p'), N = f(pile.id + ':n');
   const deg = (node) => edges.filter((e) => e.n.includes(node)).length + (node === P || node === N ? 1 : 0);
   if (P === N) return edges.some((e) => e.n[0] === P && e.n[1] === P) ? { branch: true } : { seq: [], closed: true, cc: true };
@@ -810,19 +991,19 @@ function circuitLoop() {
     for (let i = 0; i < 20; i++) { if (cur === (start === P ? N : P)) return { seq, end: true };
       if (deg(cur) > 2) return { seq, branch: true };
       const nx = edges.filter((e) => !seen.has(e) && e.n.includes(cur)); if (!nx.length) return { seq, end: false };
-      const e = nx[0]; seen.add(e); seq.push(e); cur = e.n[0] === cur ? e.n[1] : e.n[0]; }
+      const e = nx[0]; seen.add(e); seq.push(Object.assign({}, e, { fw: e.n[0] === cur })); cur = e.n[0] === cur ? e.n[1] : e.n[0]; }
     return { seq, end: false }; };
   const a = walk(P); if (a.branch) return { branch: true };
-  if (a.end) return { seq: a.seq.map((e) => e.c), closed: true };
+  if (a.end) return { seq: a.seq.map((e) => e.c), fw: a.seq.map((e) => e.fw), closed: true };
   const b = walk(N); if (b.branch) return { branch: true };
   if (!a.seq.length && !b.seq.length && deg(P) === 1 && deg(N) === 1 && !S.cables.length) return { err: 'Aucun fil n\'est branché sur la pile.' };
-  return { seq: [...a.seq.map((e) => e.c), ...b.seq.map((e) => e.c).reverse()], closed: false, gap: a.seq.length };
+  return { seq: [...a.seq.map((e) => e.c), ...b.seq.map((e) => e.c).reverse()], fw: [...a.seq.map((e) => e.fw), ...b.seq.map((e) => !e.fw).reverse()], closed: false, gap: a.seq.length };
 }
 function schemaSVG(L) {
   const X0 = 90, Y0 = 50, W = 460, H = 280, K = '#1a1a1a';
   const n = L.seq.length, per = 2 * W + H;
   const SL = { 1: [W + H / 2], 2: [W / 2, W + H / 2], 3: [W / 2, W + H / 2, W + H + W / 2], 4: [W / 3, 2 * W / 3, W + H / 2, W + H + W / 2], 5: [W / 3, 2 * W / 3, W + H / 2, W + H + W / 3, W + H + 2 * W / 3] }[n] || Array.from({ length: n }, (_, i) => (i + 1) * per / (n + 1));
-  const at = (d) => (d <= W ? { x: X0 + d, y: Y0, o: 'h' } : d <= W + H ? { x: X0 + W, y: Y0 + d - W, o: 'v' } : { x: X0 + W - (d - W - H), y: Y0 + H, o: 'h' });
+  const at = (d) => (d <= W ? { x: X0 + d, y: Y0, o: 'h', a: 0 } : d <= W + H ? { x: X0 + W, y: Y0 + d - W, o: 'v', a: 90 } : { x: X0 + W - (d - W - H), y: Y0 + H, o: 'h', a: 180 });
   const g = [`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="none" stroke="${K}" stroke-width="3"/>`];
   // trou dans le fil quand la boucle est ouverte
   if (!L.closed) { const d0 = L.gap ? SL[L.gap - 1] : -H / 2, d1 = L.gap < n ? SL[L.gap] : per + H / 2; let d = (d0 + d1) / 2;
@@ -833,12 +1014,12 @@ function schemaSVG(L) {
   const py = Y0 + H / 2;
   g.push(`<rect x="${X0 - 40}" y="${py - 9}" width="80" height="18" fill="#fff"/><line x1="${X0 - 34}" y1="${py - 8}" x2="${X0 + 34}" y2="${py - 8}" stroke="${K}" stroke-width="3"/><line x1="${X0 - 15}" y1="${py + 8}" x2="${X0 + 15}" y2="${py + 8}" stroke="${K}" stroke-width="9"/>
     <text x="${X0 + 44}" y="${py - 12}" font-size="22" font-weight="700" fill="${K}">+</text><text x="${X0 + 44}" y="${py + 26}" font-size="24" font-weight="700" fill="${K}">−</text>`);
-  const sym = (c, q) => { const r = (inner) => `<g transform="translate(${q.x},${q.y}) rotate(${q.o === 'v' ? 90 : 0})">${inner}</g>`;
+  const sym = (c, q, fw) => { const s4 = sym4(c, q.x, q.y, q.a, !fw, K); if (s4) return s4; const r = (inner) => `<g transform="translate(${q.x},${q.y}) rotate(${q.o === 'v' ? 90 : 0})">${inner}</g>`;
     if (c.type === 'lampe') return r(`<circle r="26" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M-18,-18 L18,18 M18,-18 L-18,18" stroke="${K}" stroke-width="3"/>`);
     if (c.type === 'moteur') return r(`<circle r="26" fill="#fff" stroke="${K}" stroke-width="3"/><text y="${q.o === 'v' ? 0 : 9}" x="0" font-size="26" font-weight="700" text-anchor="middle" fill="${K}" transform="rotate(${q.o === 'v' ? -90 : 0}) translate(0,${q.o === 'v' ? 9 : 0})">M</text>`);
     if (c.type === 'inter') return r(`<rect x="-34" y="-30" width="68" height="36" fill="#fff"/><circle cx="-28" r="5" fill="${K}"/><circle cx="28" r="5" fill="${K}"/>${c.ferme ? `<line x1="-28" y1="0" x2="28" y2="0" stroke="${K}" stroke-width="3"/>` : `<line x1="-28" y1="0" x2="22" y2="-28" stroke="${K}" stroke-width="3"/>`}`);
-    return r(`<rect x="-36" y="-14" width="72" height="28" fill="#fff" stroke="${K}" stroke-width="3"/>`) + `<text x="${q.x + (q.o === 'v' ? 40 : 0)}" y="${q.y + (q.o === 'v' ? 6 : -22)}" font-size="16" fill="${K}" text-anchor="${q.o === 'v' ? 'start' : 'middle'}">${OBJ[c.kind] ? OBJ[c.kind].n : ''}</text>`; };
-  L.seq.forEach((c, i) => g.push(sym(c, at(SL[i]))));
+    return r(`<rect x="-36" y="-14" width="72" height="28" fill="#fff" stroke="${K}" stroke-width="3"/>`) + `<text x="${q.x + (q.o === 'v' ? 40 : 0)}" y="${q.y + (q.o === 'v' ? 6 : -22)}" font-size="16" fill="${K}" text-anchor="${q.o === 'v' ? 'start' : 'middle'}">${labOf(c)}</text>`; };
+  L.seq.forEach((c, i) => g.push(sym(c, at(SL[i]), L.fw ? L.fw[i] : true)));
   // sens du courant : de la borne + vers la borne −, si le courant passe
   const pile = S.comps.find((c) => c.type === 'pile');
   if (L.closed && !L.cc && pile && Math.abs(RES.pile[pile.id] || 0) > 0.004) g.push(`<path transform="translate(${X0},${Y0 + 50}) rotate(-90)" d="M14,0 L-11,-12 L-5,0 L-11,12 Z" fill="#ff3b1f"/>`);
@@ -851,7 +1032,7 @@ function circuitTree() {
   for (const w of S.cables) { un('w' + w.id + ':a', 'w' + w.id + ':b'); for (const k of ['a', 'b']) if (w[k].term) un('w' + w.id + ':' + k, w[k].term); }
   const pile = S.comps.find((c) => c.type === 'pile');
   const P = f(pile.id + ':p'), N = f(pile.id + ':n');
-  let E = S.comps.filter((c) => c !== pile).map((c) => { const t = terms(c); return { u: f(c.id + ':' + t[0].k), v: f(c.id + ':' + t[1].k), t: { k: 'c', c } }; });
+  let E = elecComps(pile).map((c) => { const t = ends2(c); return { u: f(c.id + ':' + t[0]), v: f(c.id + ':' + t[1]), t: { k: 'c', c, f: false } }; });
   let hang = false;
   if (P === N) { const sl = E.filter((e) => e.u === P && e.v === P); return sl.length ? { t: { k: 'p', ch: [...sl.map((e) => e.t), { k: 'w' }] }, ccw: true } : { cc: true }; }
   const deg = (x) => E.reduce((s2, e) => s2 + (e.u === x) + (e.v === x), 0);
@@ -870,7 +1051,7 @@ function circuitTree() {
     // dérivation : deux éléments entre les mêmes nœuds
     for (let i = 0; i < E.length && !done; i++) for (let j = i + 1; j < E.length && !done; j++) {
       const a = E[i], b = E[j];
-      if ((a.u === b.u && a.v === b.v) || (a.u === b.v && a.v === b.u)) { a.t = { k: 'p', ch: [...(a.t.k === 'p' ? a.t.ch : [a.t]), ...(b.t.k === 'p' ? b.t.ch : [b.t])] }; E.splice(j, 1); done = true; } }
+      if ((a.u === b.u && a.v === b.v) || (a.u === b.v && a.v === b.u)) { const bt = a.u === b.u ? b.t : rev(b.t); a.t = { k: 'p', ch: [...(a.t.k === 'p' ? a.t.ch : [a.t]), ...(bt.k === 'p' ? bt.ch : [bt])] }; E.splice(j, 1); done = true; } }
     if (done) continue;
     // série : un nœud intermédiaire avec deux éléments
     for (const e of E) { for (const x of [e.u, e.v]) { if (x === P || x === N || deg(x) !== 2) continue;
@@ -881,7 +1062,7 @@ function circuitTree() {
       E = E.filter((g) => g !== e && g !== o); E.push({ u: ea, v: ob, t: nt }); done = true; break; } if (done) break; }
     if (!done) break;
   }
-  function rev(t) { return t.k === 's' ? { k: 's', ch: t.ch.slice().reverse().map(rev) } : t; }
+  function rev(t) { return t.k === 's' ? { k: 's', ch: t.ch.slice().reverse().map(rev) } : t.k === 'p' ? { k: 'p', ch: t.ch.map(rev) } : t.k === 'c' ? Object.assign({}, t, { f: !t.f }) : t; }
   if (P === N) return { cc: true, hang };
   if (E.length === 1 && ((E[0].u === P && E[0].v === N) || (E[0].u === N && E[0].v === P))) return { t: E[0].u === P ? E[0].t : rev(E[0].t), hang };
   if (!E.some((e) => e.u === P || e.v === P) || !E.some((e) => e.u === N || e.v === N)) return { open: true, hang };
@@ -891,23 +1072,25 @@ function treeSVG(T) {
   const K = '#1a1a1a', out = [];
   const L = (x1, y1, x2, y2) => out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`);
   const dot = (x, y) => out.push(`<circle cx="${x}" cy="${y}" r="6" fill="${K}"/>`);
-  const symV = (c, x, y) => { // symbole vertical centré en (x, y)
+  const symV = (c, x, y, fl, ang = 90) => { // symbole vertical centré en (x, y)
+    const s4 = sym4(c, x, y, ang, fl, K); if (s4) return out.push(s4);
     if (c.type === 'lampe') return out.push(`<g transform="translate(${x},${y})"><circle r="24" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M-17,-17 L17,17 M17,-17 L-17,17" stroke="${K}" stroke-width="3"/></g>`);
     if (c.type === 'moteur') return out.push(`<g transform="translate(${x},${y})"><circle r="24" fill="#fff" stroke="${K}" stroke-width="3"/><text y="9" font-size="24" font-weight="700" text-anchor="middle" fill="${K}">M</text></g>`);
     if (c.type === 'inter') return out.push(`<g transform="translate(${x},${y})"><rect x="-30" y="-32" width="40" height="64" fill="#fff"/><circle cy="-26" r="5" fill="${K}"/><circle cy="26" r="5" fill="${K}"/>${c.ferme ? `<line x1="0" y1="-26" x2="0" y2="26" stroke="${K}" stroke-width="3"/>` : `<line x1="0" y1="-26" x2="-26" y2="20" stroke="${K}" stroke-width="3"/>`}</g>`);
-    out.push(`<g transform="translate(${x},${y})"><rect x="-13" y="-32" width="26" height="64" fill="#fff" stroke="${K}" stroke-width="3"/></g>`);
+    out.push(`<g transform="translate(${x},${y})"><rect x="-13" y="-32" width="26" height="64" fill="#fff" stroke="${K}" stroke-width="3"/><text x="22" y="6" font-size="16" fill="${K}">${labOf(c)}</text></g>`);
   };
-  const symH = (c, x, y) => {
+  const symH = (c, x, y, fl, ang = 0) => {
+    if (c.type === 'multi' || c.type === 'del') return symV(c, x, y, fl, ang);
     if (c.type === 'inter') return out.push(`<g transform="translate(${x},${y})"><rect x="-32" y="-30" width="64" height="40" fill="#fff"/><circle cx="-26" r="5" fill="${K}"/><circle cx="26" r="5" fill="${K}"/>${c.ferme ? `<line x1="-26" y1="0" x2="26" y2="0" stroke="${K}" stroke-width="3"/>` : `<line x1="-26" y1="0" x2="20" y2="-26" stroke="${K}" stroke-width="3"/>`}</g>`);
     if (c.type === 'lampe' || c.type === 'moteur') return symV(c, x, y);
-    out.push(`<g transform="translate(${x},${y})"><rect x="-32" y="-13" width="64" height="26" fill="#fff" stroke="${K}" stroke-width="3"/></g>`);
+    out.push(`<g transform="translate(${x},${y})"><rect x="-32" y="-13" width="64" height="26" fill="#fff" stroke="${K}" stroke-width="3"/><text y="-22" font-size="16" text-anchor="middle" fill="${K}">${labOf(c)}</text></g>`);
   };
   // taille d'un bloc dessiné à la verticale (borne du haut à gauche du bloc)
   const sz = (t) => t.k === 'c' ? { w: 0, h: 110 } : t.k === 'w' ? { w: 0, h: 110 }
     : t.k === 's' ? t.ch.map(sz).reduce((a, b) => ({ w: Math.max(a.w, b.w), h: a.h + b.h }), { w: 0, h: 0 })
     : (() => { const z = t.ch.map(sz); return { w: z.reduce((a, b) => a + b.w, 0) + 150 * (z.length - 1), h: Math.max(...z.map((q) => q.h)) + 50 }; })();
   const draw = (t, x, y, h) => { // de (x, y) à (x, y + h)
-    if (t.k === 'c') { L(x, y, x, y + h); symV(t.c, x, y + h / 2); return; }
+    if (t.k === 'c') { L(x, y, x, y + h); symV(t.c, x, y + h / 2, t.f); return; }
     if (t.k === 'w') { L(x, y, x, y + h); return; }
     if (t.k === 's') { const z = t.ch.map(sz), tot = z.reduce((a, b) => a + b.h, 0); let yy = y;
       t.ch.forEach((c, i) => { const hh = z[i].h + (h - tot) / t.ch.length; draw(c, x, yy, hh); yy += hh; }); return; }
@@ -928,8 +1111,8 @@ function treeSVG(T) {
   const H = Math.max(240, zc.h), W = XR - X0;
   draw(col, XR, Y0, H);
   L(X0, Y0, XR, Y0); L(X0, Y0 + H, XR, Y0 + H);
-  top.forEach((c, i) => symH(c.c, X0 + W * (i + 1) / (top.length + 1), Y0));
-  bot.forEach((c, i) => symH(c.c, XR - W * (i + 1) / (bot.length + 1), Y0 + H));
+  top.forEach((c, i) => symH(c.c, X0 + W * (i + 1) / (top.length + 1), Y0, c.f, 0));
+  bot.forEach((c, i) => symH(c.c, XR - W * (i + 1) / (bot.length + 1), Y0 + H, c.f, 180));
   const py = Y0 + H / 2;
   L(X0, Y0, X0, Y0 + H);
   out.push(`<rect x="${X0 - 40}" y="${py - 9}" width="80" height="18" fill="#fff"/><line x1="${X0 - 34}" y1="${py - 8}" x2="${X0 + 34}" y2="${py - 8}" stroke="${K}" stroke-width="3"/><line x1="${X0 - 15}" y1="${py + 8}" x2="${X0 + 15}" y2="${py + 8}" stroke="${K}" stroke-width="9"/>
@@ -948,11 +1131,13 @@ schB.onclick = () => {
     if (R.err || R.open || R.cc) { S2.innerHTML = ''; P2.textContent = R.err || (R.open ? 'La boucle est ouverte : il manque un fil.' : 'Attention : les deux bornes de la pile sont reliées par un fil, c\'est un court-circuit !'); if (R.cc) P2.style.color = '#c0392b'; }
     else { S2.innerHTML = treeSVG(R.t); const pile = S.comps.find((c) => c.type === 'pile'); let hot = pile && (RES.pile[pile.id] || 0) > 2;
       if (R.ccw) hot = true;
-      P2.textContent = (R.ccw ? 'Attention : un fil relie les deux bornes de la lampe. Le courant ne passe plus par la lampe : c\'est un court-circuit ! ' : hot ? 'Attention : court-circuit, la pile chauffe ! ' : 'Le circuit a plusieurs branches : c\'est un circuit en dérivation.') + (S.comps.some((c) => c.type === 'inter' && !c.ferme) ? ' L\'interrupteur est ouvert.' : '') + (S.comps.some((c) => c.type === 'lampe' && !c.vissee) ? ' Une lampe est dévissée.' : '') + (R.hang ? ' Un élément n\'est branché que d\'un côté : il n\'est pas dessiné.' : ''); if (hot) P2.style.color = '#c0392b'; }
+      const hasV = S.comps.some((c) => c.type === 'multi' && c.mode === 'V'); let base = 'Le circuit a plusieurs branches : c\'est un circuit en dérivation.';
+      if (hasV) { const Lr = circuitLoop(true); base = (!Lr.branch && !Lr.err && Lr.closed && Lr.seq.filter((c) => ['lampe', 'moteur', 'res', 'del'].includes(c.type)).length > 1 ? 'Sans le voltmètre, il n\'y a qu\'une seule boucle : les récepteurs sont en série.' : !Lr.branch ? 'Sans le voltmètre, il n\'y a qu\'une seule boucle.' : 'Le circuit a plusieurs branches : les récepteurs sont en dérivation.') + ' Le voltmètre est branché en dérivation.'; }
+      P2.textContent = (R.ccw ? 'Attention : un fil relie les deux bornes d\'un élément. Le courant ne passe plus par cet élément : c\'est un court-circuit ! ' : hot ? 'Attention : court-circuit, la pile chauffe ! ' : base) + (S.comps.some((c) => c.type === 'inter' && !c.ferme) ? ' L\'interrupteur est ouvert.' : '') + (S.comps.some((c) => c.type === 'lampe' && !c.vissee) ? ' Une lampe est dévissée.' : '') + (R.hang ? ' Un élément n\'est branché que d\'un côté : il n\'est pas dessiné.' : ''); if (hot) P2.style.color = '#c0392b'; }
   } else if (L.err) { S2.innerHTML = ''; P2.textContent = L.err; }
-  else { S2.innerHTML = schemaSVG(L); const rec = L.seq.some((c) => ['lampe', 'moteur', 'objet'].includes(c.type)), ouv = L.seq.some((c) => c.type === 'inter' && !c.ferme), dev = L.seq.some((c) => c.type === 'lampe' && !c.vissee);
+  else { S2.innerHTML = schemaSVG(L); const rec = L.seq.some((c) => ['lampe', 'moteur', 'objet', 'res', 'del', 'paille'].includes(c.type) || (c.type === 'multi' && c.mode === 'V')), ouv = L.seq.some((c) => c.type === 'inter' && !c.ferme), dev = L.seq.some((c) => c.type === 'lampe' && !c.vissee);
     const cc = L.cc || (L.closed && !rec && !ouv);
-    P2.textContent = cc ? 'Attention : les deux bornes de la pile sont reliées sans récepteur, c\'est un court-circuit !' : !L.closed ? 'La boucle est ouverte : il manque un fil.' : ouv ? 'L\'interrupteur est ouvert : la boucle est coupée.' : dev ? 'Le schéma est juste, mais une lampe est dévissée : le courant ne passe pas.' : L.seq.filter((c) => ['lampe', 'moteur'].includes(c.type)).length > 1 ? 'La boucle est fermée : il n\'y a qu\'une seule boucle, les récepteurs sont branchés en série.' : 'La boucle est fermée.';
+    P2.textContent = cc ? 'Attention : les deux bornes de la pile sont reliées sans récepteur, c\'est un court-circuit !' : !L.closed ? 'La boucle est ouverte : il manque un fil.' : ouv ? 'L\'interrupteur est ouvert : la boucle est coupée.' : dev ? 'Le schéma est juste, mais une lampe est dévissée : le courant ne passe pas.' : L.seq.filter((c) => ['lampe', 'moteur', 'res', 'del'].includes(c.type)).length > 1 ? 'La boucle est fermée : il n\'y a qu\'une seule boucle, les récepteurs sont branchés en série.' : 'La boucle est fermée.';
     P2.style.color = cc ? '#c0392b' : ''; }
   schEl.style.display = 'flex'; document.getElementById('schX').focus();
 };
@@ -965,7 +1150,7 @@ document.getElementById('prof').onchange = (e) => { S.prof = e.target.checked; r
 document.getElementById('full').onclick = () => { const el = document.documentElement; try { if (!document.fullscreenElement) el.requestFullscreen().catch(() => {}); else document.exitFullscreen(); } catch (_) {} };
 window.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && document.activeElement === document.body) { remove(S.sel); update(); } });
 
-codeEl.focus();
+showChoose();
 requestAnimationFrame(tick);
 }
 </script>
