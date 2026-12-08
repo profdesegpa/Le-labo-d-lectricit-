@@ -498,8 +498,8 @@ function meterText(c) {
 const MODES = ['V', 'O', 'A'], MANG = { V: -135, O: -90, A: -45, off: -135 }, MLAB = { V: 'V', O: 'Ω', A: 'A' };
 // même dessin que sur les fiches et les diapos (multimètre 230 x 330, réduit à 0,8)
 function drawMulti(c) {
-  const m = c.mode || 'V', txt = meterText(c), cx = 115, cy = 170, r = MANG[m] * Math.PI / 180;
-  const lbl = MODES.map((k) => { const a = MANG[k] * Math.PI / 180; return `<text x="${(cx + 68 * Math.cos(a)).toFixed(0)}" y="${(cy + 68 * Math.sin(a) + 11).toFixed(0)}" font-family="Arial" font-weight="bold" font-size="30" fill="${k === m ? '#FFD84D' : '#DDDDDD'}" text-anchor="middle">${MLAB[k]}</text>`; }).join('');
+  const m = c.mode || 'V', txt = meterText(c), cx = 115, cy = 182, r = MANG[m] * Math.PI / 180;
+  const lbl = MODES.map((k) => { const a = MANG[k] * Math.PI / 180; return `<text x="${(cx + 64 * Math.cos(a)).toFixed(0)}" y="${(cy + 64 * Math.sin(a) + 11).toFixed(0)}" font-family="Arial" font-weight="bold" font-size="30" fill="${k === m ? '#FFD84D' : '#DDDDDD'}" text-anchor="middle">${MLAB[k]}</text>`; }).join('');
   const jacks = [['A', 50], ['COM', 115], ['V Ω', 180]].map(([k, bx]) => `<circle cx="${bx}" cy="270" r="17" fill="#111" stroke="${k === 'COM' ? '#111' : '#D62839'}" stroke-width="6"/><text x="${bx}" y="244" font-family="Arial" font-weight="bold" font-size="20" fill="#fff" text-anchor="middle">${k}</text>`).join('');
   return `<ellipse cx="4" cy="4" rx="104" ry="8" fill="#000" opacity=".18"/>
   <g transform="scale(0.8) translate(-115,-330)">
@@ -588,7 +588,7 @@ function render() {
   for (const c of comps) {
     if (c.type === 'lampe') out.push(`<g transform="translate(${c.x},${c.y})"><g ${c.vissee ? '' : 'transform="translate(0,-10) rotate(-14 9 -30)"'}><rect data-act="bulb" data-id="${c.id}" x="-24" y="-100" width="66" height="84" fill="transparent" style="cursor:pointer"/></g></g>`);
     if (c.type === 'inter') out.push(`<g transform="translate(${c.x},${c.y}) rotate(${c.ferme ? -3 : -34} -29 -30)"><rect data-act="lever" data-id="${c.id}" x="-12" y="-56" width="106" height="44" fill="transparent" style="cursor:pointer"/></g>`);
-    if (c.type === 'multi') out.push(`<g transform="translate(${c.x},${c.y})"><circle data-act="knob" data-id="${c.id}" cx="0" cy="-128" r="52" fill="transparent" style="cursor:pointer"/></g>`);
+    if (c.type === 'multi') out.push(`<g transform="translate(${c.x},${c.y})"><circle data-act="knob" data-id="${c.id}" cx="0" cy="-118" r="52" fill="transparent" style="cursor:pointer"/></g>`);
   }
   const showT = drag && drag.kind === 'end';
   if (showT) for (const c of S.comps) for (const t of terms(c)) { const p = termPos(c, t); out.push(`<circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2"/>`); }
@@ -707,15 +707,13 @@ function scenario(v) {
   else if (v === 'q7a') {
     // version 1 : deux lampes en série (même disposition que le schéma)
     const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 430, y: 300 }), l1 = add('lampe', { label: 'L1' }, { x: 730, y: 320 }), l2 = add('lampe', { label: 'L2' }, { x: 520, y: 620 });
-    add('multi', {}, { x: 980, y: 560 });
-    tight(addCable(T(p, 'p'), T(it, 'a'), '#d62f2f')); tight(addCable(T(it, 'b'), T(l1, 'a'), '#d62f2f'));
+        tight(addCable(T(p, 'p'), T(it, 'a'), '#d62f2f')); tight(addCable(T(it, 'b'), T(l1, 'a'), '#d62f2f'));
     tight(addCable(T(l1, 'b'), T(l2, 'b'), '#2fa84f')); tight(addCable(T(l2, 'a'), T(p, 'n'), '#222'));
   }
   else if (v === 'q7b') {
     // version 2 : deux lampes en dérivation ; la lampe 1 n'a qu'un câble sur chaque borne
     const p = add('pile', {}, { x: 190, y: 480 }), it = add('inter', { ferme: true }, { x: 420, y: 300 }), l1 = add('lampe', { label: 'L1' }, { x: 700, y: 330 }), l2 = add('lampe', { label: 'L2' }, { x: 560, y: 620 });
-    add('multi', {}, { x: 980, y: 560 });
-    const R = '#d62f2f', N = '#222';
+        const R = '#d62f2f', N = '#222';
     tight(addCable(T(p, 'p'), T(it, 'a'), R)); tight(addCable(T(it, 'b'), T(l2, 'a'), R));
     tight(addCable(T(l2, 'a'), T(l1, 'a'), R), 60); tight(addCable(T(l1, 'b'), T(l2, 'b'), N));
     tight(addCable(T(l2, 'b'), T(p, 'n'), N));
@@ -759,6 +757,7 @@ function scenario(v) {
     q6: 'Je mesure U et I aux bornes de la résistance de 100 Ω. Je peux aussi mesurer R avec le multimètre sur Ω, hors du circuit.',
     q7a: 'Version 1 — Je dis si les lampes sont en série ou en dérivation. Je mesure la tension aux bornes de la lampe L1.',
     q7b: "Version 2 — Je dis si les lampes sont en série ou en dérivation. Je mesure l'intensité dans la branche de la lampe L1." };
+  stackAll();
   palette();
   update();
 }
@@ -767,6 +766,18 @@ function scenario(v) {
 function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 const inBin = () => false;
 const key0 = (c, k) => c.id + ':' + k;
+// si une pince tient déjà cette borne, on s'accroche sur la dernière pince de la pile
+function stackOn(key, w) {
+  if (!key || key[0] === 'w') return key;
+  const c = byId(+key.split(':')[0]); if (!c || c.type === 'multi') return key;
+  let top = null;
+  for (const v of S.cables) if (v !== w) for (const k of ['a', 'b']) if (v[k].term === key) top = 'w' + v.id + ':' + k;
+  if (!top) return key;
+  for (let i = 0; i < 20; i++) { let nx = null; for (const v of S.cables) if (v !== w) for (const k of ['a', 'b']) if (v[k].term === top) nx = 'w' + v.id + ':' + k; if (!nx) break; top = nx; }
+  return top;
+}
+// au chargement d'une situation : les pinces posées sur une même borne sont empilées
+function stackAll() { for (const w of S.cables) for (const k of ['a', 'b']) { const e = w[k]; if (e.term && e.term[0] !== 'w') { const t = e.term; e.term = null; e.term = stackOn(t, w); } } }
 function nearestTerm(p, exclude, w, k) {
   let best = null, bd = COARSE ? 56 : 34;
   for (const c of S.comps) for (const t of terms(c)) { const q = termPos(c, t), key = c.id + ':' + t.k; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd && key !== exclude) { bd = d; best = key; } }
@@ -804,8 +815,11 @@ svg.addEventListener('pointerdown', (e) => {
   const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (VB.w < 1119) { svg.setPointerCapture(e.pointerId); drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
   const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
   if (act === 'body' || act === 'bulb' || act === 'lever' || act === 'knob') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
-  else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en); en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
-  else if (act === 'term') { if (ACC && (ACC.it.cable || 0) - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: t.dataset.term }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
+  else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en);
+    // les pinces accrochées sur celle qu'on prend restent sur la borne
+    const me = 'w' + w.id + ':' + t.dataset.end; for (const v of S.cables) for (const k of ['a', 'b']) if (v[k].term === me) v[k].term = en.term;
+    en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
+  else if (act === 'term') { if (ACC && (ACC.it.cable || 0) - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: stackOn(t.dataset.term, null) }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
   else if (act === 'cab') { S.sel = { cab: +t.dataset.cab }; drag = null; }
   render();
 });
@@ -834,7 +848,7 @@ function endDrag(e) {
     else if (inBin(p)) { remove({ cab: d.w.id }); }
     else {
       const key = nearestTerm({ x: d.en.x, y: d.en.y }, d.other.term, d.w, d.w.a === d.en ? 'a' : 'b');
-      if (key) d.en.term = key; else if (!d.moved) S.sel = { cab: d.w.id };
+      if (key) d.en.term = stackOn(key, d.w); else if (!d.moved) S.sel = { cab: d.w.id };
     }
   }
   update();
@@ -963,7 +977,7 @@ const menu = document.getElementById('menu'), sBtn = document.getElementById('se
 function openMenu() {
   const btn = (h) => { const a = ACCESS[h]; const lab = h === PROF_H ? 'Atelier libre : tout le matériel' : a.t; return `<button data-h="${h}" class="${h === CURH ? 'cur' : ''}"><span>${lab}</span>${PROF || UNLOCKED.has(h) ? '' : '<span class="lock">code demandé</span>'}</button>`; };
   let html = '';
-  if (PROF) html = '<h3>Professeur</h3>' + btn(PROF_H) + '<h3>4e</h3>' + ORDER['4e'].map(btn).join('') + '<h3>5e</h3>' + ORDER['5e'].map(btn).join('');
+  if (PROF) html = '<h3>5e</h3>' + ORDER['5e'].map(btn).join('') + '<h3>4e</h3>' + ORDER['4e'].map(btn).join('') + '<h3>Professeur</h3>' + btn(PROF_H);
   else html = ORDER[ACC.lv].map(btn).join('');
   menu.innerHTML = html;
   menu.querySelectorAll('button').forEach((b) => (b.onclick = () => {
