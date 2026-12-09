@@ -146,7 +146,7 @@ header{position:relative}
   <select id="obj" aria-label="Objet à tester"></select>
   <button id="addobj">Poser l'objet</button></div>
   <div id="selbox"><b id="seltitle"></b><div class="acts" id="selacts"></div></div>
-  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ».</p>
+  <p class="small">Pour brancher : je fais glisser une pince croco sur une borne. Pour déplacer : je fais glisser l'élément. Je prends le matériel dans la boîte. Pour le ranger : je le touche, puis « Ranger dans la boîte ». Pour changer la forme d'un câble : je le touche, puis je tire le rond blanc.</p>
   <button id="clear" class="dan">Tout enlever</button>
 </aside>
 <div id="sch" role="dialog" aria-modal="true" aria-labelledby="schT"><div class="box"><h2 id="schT">Le schéma de mon circuit</h2><div id="schS"></div><p id="schP"></p><button id="schX" class="pri">Fermer</button></div></div>
@@ -198,7 +198,7 @@ const SCN = { libre: 'Atelier libre', s2: 'La lampe de Léa', s3: 'Le moteur de 
   's7-1': 'Vieille lampe 1', 's7-2': 'Vieille lampe 2', 's7-3': 'Vieille lampe 3', 's7-4': 'Vieille lampe 4', 's7-d': 'Défi : lampe D', s8: 'Deux lampes, une pile', s9: 'Le court-circuit', s10: 'Le chalet : mon montage', 's10s-1': 'Version 1 (série) : panne 1', 's10s-2': 'Version 1 (série) : panne 2', 's10s-3': 'Version 1 (série) : panne 3', 's10s-4': 'Version 1 (série) : panne 4',
   's10-1': 'Version 2 (dérivation) : panne 1', 's10-2': 'Version 2 (dérivation) : panne 2', 's10-3': 'Version 2 (dérivation) : panne 3', 's10-4': 'Version 2 (dérivation) : panne 4',
   // 4e
-  q1: 'Série et dérivation', q2: "L'intensité du courant", q3: 'La tension électrique', q4: 'La résistance et la DEL', q5: "La chaîne d'énergie", q5cc: 'Le court-circuit (paille de fer)', q6: "La loi d'Ohm",
+  q1: 'Série et dérivation', q2: 'Plan vide : je monte moi-même', q3: 'Plan vide : je monte moi-même', q2s1: 'A. Série : je mesure en 1', q2s2: 'A. Série : je mesure en 2', q2s3: 'A. Série : je mesure en 3', q2d1: 'B. Dérivation : je mesure I (schéma 1)', q2d2: 'B. Dérivation : je mesure I1 (schéma 2)', q2d3: 'B. Dérivation : je mesure I2 (schéma 3)', q3s: 'A. Montage en série (prêt)', q3d: 'B. Montage en dérivation (prêt)', q4: 'La résistance et la DEL', q5: "La chaîne d'énergie", q5cc: 'Le court-circuit (paille de fer)', q6: "La loi d'Ohm",
   q7a: 'Version 1', q7b: 'Version 2' };
 const INF = Infinity;
 const ACCESS = {
@@ -213,8 +213,8 @@ const ACCESS = {
   609685522: { lv: '5e', t: 'Séance 10', sc: ['s10', 's10s-1', 's10s-2', 's10s-3', 's10s-4', 's10-1', 's10-2', 's10-3', 's10-4'], it: { pile: 1, lampe: 2, inter: 1, cable: 6 }, cur: true },
   // ---- 4e
   701120666: { lv: '4e', t: 'Séance 1', sc: ['q1'], it: { pile: 1, lampe: 2, inter: 1, cable: 7 }, cur: true },
-  4130536629: { lv: '4e', t: 'Séance 2', sc: ['q2'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
-  3587435469: { lv: '4e', t: 'Séance 3', sc: ['q3'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
+  4130536629: { lv: '4e', t: 'Séance 2', sc: ['q2s1', 'q2s2', 'q2s3', 'q2d1', 'q2d2', 'q2d3', 'q2'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
+  3587435469: { lv: '4e', t: 'Séance 3', sc: ['q3s', 'q3d', 'q3'], it: { pile: 1, lampe: 2, inter: 1, multi: 1, cable: 8 }, cur: true },
   3850702128: { lv: '4e', t: 'Séance 4', sc: ['q4'], it: { pile: 1, lampe: 1, inter: 1, res30: 1, res100: 1, res150: 1, del: 1, multi: 1, cable: 6 }, cur: true },
   660567392: { lv: '4e', t: 'Séance 5', sc: ['q5', 'q5cc'], it: { pile: 1, lampe: 1, moteur: 1, inter: 1, paille: 1, cable: 5 }, cur: true },
   133125425: { lv: '4e', t: 'Séance 6', sc: ['q6'], it: { pile: 1, pile15: 1, res100: 1, inter: 1, multi: 2, cable: 8 }, cur: true },
@@ -495,6 +495,11 @@ function meterText(c) {
   if (c.mode === 'O') { const x = v; if (!isFinite(x) || x > 2e6 || x < 0) return 'OL'; return x < 10 ? fmtN(x, 1) : String(Math.round(x)); }
   return '';
 }
+// aide affichée quand on tourne le bouton (pas en évaluation)
+const MMSG = { V: 'Voltmètre (V) : cordon rouge dans « V Ω », cordon noir dans « COM ». Je le branche en dérivation, aux deux bornes de l\'élément : rouge du côté du +, noir du côté du −.',
+  A: 'Ampèremètre (A) : cordon rouge dans « A », cordon noir dans « COM ». J\'ouvre le circuit et je le branche en série, à la place d\'un fil : rouge du côté du +, noir du côté du −.',
+  O: 'Ohmmètre (Ω) : cordon rouge dans « V Ω », cordon noir dans « COM ». Je mesure la résistance hors du circuit, sans pile : une pince sur chaque borne.' };
+function modeMsg(c) { if (ACC && ACC.noSch && !PROF) return; flash(MMSG[c.mode] + ' Si l\'écran affiche « − », j\'inverse les deux cordons.', 7000); }
 const MODES = ['V', 'O', 'A'], MANG = { V: -135, O: -90, A: -45, off: -135 }, MLAB = { V: 'V', O: 'Ω', A: 'A' };
 // même dessin que sur les fiches et les diapos (multimètre 230 x 330, réduit à 0,8)
 function drawMulti(c) {
@@ -567,8 +572,9 @@ function cabPath(w) {
   const d = Math.hypot(b.x - a.x, b.y - a.y);
   const LEN = w.len ? Math.max(w.len, d) : CAB_LEN, sag = Math.max(w.len ? 10 : 18, Math.min(170, Math.sqrt(Math.max(LEN * LEN - d * d, 0)) * 0.42));
   const t = d > 1 ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 1, y: 0 };
-  const m = { x: (a.x + b.x) / 2, y: w.lift ? Math.min(a.y, b.y) - w.lift : Math.max(a.y, b.y) * 0.35 + (a.y + b.y) / 2 * 0.65 + sag };
+  const m = w.bend ? { x: (a.x + b.x) / 2 + w.bend.x, y: (a.y + b.y) / 2 + w.bend.y } : { x: (a.x + b.x) / 2, y: w.lift ? Math.min(a.y, b.y) - w.lift : Math.max(a.y, b.y) * 0.35 + (a.y + b.y) / 2 * 0.65 + sag };
   const k = 34 + Math.min(60, d * 0.12), h = 18 + d * 0.22;
+  w._m = m;
   return `M${a.x},${a.y} C${a.x + ua.x * k},${a.y + ua.y * k} ${m.x - t.x * h},${m.y - t.y * h * 0.3} ${m.x},${m.y} S${b.x + ub.x * k},${b.y + ub.y * k} ${b.x},${b.y}`;
 }
 
@@ -612,6 +618,10 @@ function render() {
   const depth = (e, n = 0) => (e.term && e.term[0] === 'w' && n < 12 ? 1 + depth(endRef(e.term) || {}, n + 1) : 0);
   const pins = [];
   for (const w of S.cables) for (const k of ['a', 'b']) pins.push([depth(w[k]), w, k]);
+  // repères ①②③ : où placer l'appareil de mesure (montages prêts)
+  // poignée au milieu du câble sélectionné : on la tire pour changer la forme du câble
+  for (const w of S.cables) if (S.sel && S.sel.cab === w.id && w._m) out.push(`<circle data-act="cab" data-cab="${w.id}" cx="${w._m.x}" cy="${w._m.y}" r="${COARSE ? 16 : 11}" fill="#fff" stroke="#1F5F99" stroke-width="4" style="cursor:move"/>`);
+  for (const m of S.marks || []) out.push(`<g pointer-events="none" transform="translate(${m.x},${m.y})"><circle r="17" fill="#1F5F99" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${m.n}</text></g>`);
   pins.sort((p, q) => p[0] - q[0]).forEach(([dp, w, k]) => out.push(isPlug(w[k]) ? plug(endPos(w[k]), w.color, k, w.id) : pince(endPos(w[k]), w.bare ? '#a7adb2' : w.color, k, w.id, !!w[k].term, tiltOf(w[k]))));
   if (S.cur) for (const w of S.cables) if (Math.abs(RES.cab[w.id] || 0) > 0.004) out.push(`<g id="arr-${w.id}" style="pointer-events:none"></g>`);
   if (showT) for (const w of S.cables) for (const k of ['a', 'b']) if (w !== drag.w) { const q = endPos(w[k]); out.push(`<circle cx="${q.x}" cy="${q.y - 14}" r="12" fill="#ffe14d" fill-opacity=".45" stroke="#c99a00" stroke-width="2" style="pointer-events:none"/>`); }
@@ -643,7 +653,7 @@ function renderSel() {
     else if (c.type === 'moteur') title = 'Moteur';
     else if (c.type === 'res') title = 'Résistance ' + c.r + ' Ω';
     else if (c.type === 'del') { title = 'DEL (la borne + est la patte longue)'; acts.push(['Retourner la DEL', () => { c.flip = !c.flip; const sw = { a: 'b', b: 'a' }; for (const w of S.cables) for (const e of [w.a, w.b]) if (e.term && e.term[0] !== 'w') { const [id, k] = e.term.split(':'); if (+id === c.id) e.term = id + ':' + sw[k]; } }]); if (c.grillee) acts.push(['Changer la DEL', () => { c.grillee = false; }]); }
-    else if (c.type === 'multi') { title = 'Multimètre'; acts.push(['Position V (voltmètre)', () => { c.mode = 'V'; }], ['Position A (ampèremètre)', () => { c.mode = 'A'; }], ['Position Ω (ohmmètre)', () => { c.mode = 'O'; }]); }
+    else if (c.type === 'multi') { title = 'Multimètre'; acts.push(['Position V (voltmètre)', () => { c.mode = 'V'; modeMsg(c); }], ['Position A (ampèremètre)', () => { c.mode = 'A'; modeMsg(c); }], ['Position Ω (ohmmètre)', () => { c.mode = 'O'; modeMsg(c); }]); }
     else if (c.type === 'paille') { title = 'Paille de fer'; if (c.burnt) acts.push(['Changer la paille de fer', () => { c.burnt = false; c.temp = 0; }]); }
     else title = OBJ[c.kind].n;
   }
@@ -674,7 +684,7 @@ const SPOTS = [[200, 390], [500, 420], [330, 600], [680, 600], [450, 250], [200,
 function freeSpot() { const s = SPOTS[S.spawn % SPOTS.length]; S.spawn++; return { x: s[0] + ((S.spawn / SPOTS.length) | 0) * 24, y: s[1] }; }
 function add(type, props = {}, at) {
   const nm = S.comps.filter((c) => c.type === 'multi').length;
-  const p = at || (type === 'multi' ? { x: 960 - (nm % 3) * 235, y: 545 } : freeSpot());
+  const p = at || (type === 'multi' ? (S.meterSpot && !nm ? S.meterSpot : { x: 960 - (nm % 3) * 235, y: 545 }) : freeSpot());
   const c = Object.assign({ id: S.id++, type, x: p.x, y: p.y }, type === 'lampe' ? { vissee: true, grillee: false } : type === 'inter' ? { ferme: false } : type === 'pile' ? { usee: false, scotchP: false, scotchN: false, heat: 0, v: 4.5 }
     : type === 'del' ? { grillee: false, flip: false } : type === 'multi' ? { mode: 'V' } : type === 'paille' ? { burnt: false, temp: 0 } : type === 'res' ? { r: 100 } : {}, props);
   S.comps.push(c);
@@ -698,8 +708,30 @@ function freeCables(n, x0 = 1190, y0 = 170) { for (let i = 0; i < n; i++) addCab
 function scenario(v) {
   S.scn = v;
   S.comps = []; S.cables = []; S.sel = null; S.spawn = 0; colI = 0; msgEl.style.display = 'none';
+  S.marks = []; S.meterSpot = null;
   const tight = (w, lift) => { const A = endPos(w.a), B = endPos(w.b); w.len = Math.hypot(A.x - B.x, A.y - B.y) + 50; if (lift) w.lift = lift; return w; };
   if (v === 'libre') { /* plan vide */ }
+  else if (/^q[23][sd]\d?$/.test(v)) {
+    // montages prêts, disposés comme les schémas de la fiche.
+    // Séance 2 : le circuit est ouvert à l'endroit où l'on branche l'ampèremètre (repère 1, 2 ou 3) :
+    // pince rouge côté +, pince noire côté − ; l'élève y accroche les cordons du multimètre.
+    const R = '#d62f2f', N = '#222', ser = v[2] === 's', pos = +v[3] || 0;
+    const p = add('pile', {}, { x: 150, y: 470 }), it = add('inter', { ferme: true }, { x: 420, y: 230 }), l1 = add('lampe', { label: 'L1' }, { x: 560, y: 600 }), l2 = add('lampe', { label: 'L2' }, { x: 860, y: 600 });
+    S.meterSpot = { x: 990, y: 330 };
+    const link = (a, b, col, gap, n) => {
+      if (!gap) return tight(addCable(a, b, col));
+      tight(addCable(a, F(gap[0] - 24, gap[1]), R)); tight(addCable(b, F(gap[0] + 24, gap[1]), N));
+      S.marks.push({ x: gap[0], y: gap[1] + 30, n });
+    };
+    if (ser) {
+      link(T(p, 'p'), T(it, 'a'), R, pos === 1 && [255, 140], 1); tight(addCable(T(it, 'b'), T(l1, 'a'), R));
+      link(T(l1, 'b'), T(l2, 'a'), '#2fa84f', pos === 2 && [715, 440], 2); link(T(l2, 'b'), T(p, 'n'), N, pos === 3 && [560, 330], 3);
+    } else {
+      link(T(p, 'p'), T(it, 'a'), R, pos === 1 && [255, 140], 1);
+      link(T(it, 'b'), T(l1, 'a'), R, pos === 2 && [510, 420], 2); link(T(it, 'b'), T(l2, 'a'), R, pos === 3 && [790, 420], 3);
+      tight(addCable(T(l1, 'b'), T(p, 'n'), N)); tight(addCable(T(l2, 'b'), T(p, 'n'), N));
+    }
+  }
   else if (v === 'q5cc') {
     const p = add('pile', {}, { x: 230, y: 470 }), pf = add('paille', {}, { x: 640, y: 560 });
     addCable(T(p, 'p'), F(520, 380), COLORS[0]); addCable(T(p, 'n'), F(700, 380), COLORS[1]);
@@ -790,7 +822,7 @@ function nearestTerm(p, exclude, w, k) {
     const q = endPos(v[kk]), tv = tiltOf(v[kk]) * Math.PI / 180;
     // distance au corps de la pince (de la pointe jusqu'au manche), dans son axe
     let dmin = Infinity; for (let i = 0; i <= 6; i++) { const L = i * 12, x = q.x + Math.sin(tv) * L, y = q.y - Math.cos(tv) * L; dmin = Math.min(dmin, Math.hypot(x - p.x, y - p.y)); }
-    const d = dmin * 0.8; if (d < Math.max(bd, COARSE ? 60 : 40)) { bd = d; best = key; }
+    const d = dmin * 0.8, lim = best && best[0] === 'w' ? bd : Math.max(bd, COARSE ? 60 : 40); if (d < lim) { bd = d; best = key; }
   }
   return best;
 }
@@ -820,7 +852,7 @@ svg.addEventListener('pointerdown', (e) => {
     const me = 'w' + w.id + ':' + t.dataset.end; for (const v of S.cables) for (const k of ['a', 'b']) if (v[k].term === me) v[k].term = en.term;
     en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
   else if (act === 'term') { if (ACC && (ACC.it.cable || 0) - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: stackOn(t.dataset.term, null) }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
-  else if (act === 'cab') { S.sel = { cab: +t.dataset.cab }; drag = null; }
+  else if (act === 'cab') { const w = cabById(+t.dataset.cab); S.sel = { cab: w.id }; drag = { kind: 'shape', w, x0: p.x, y0: p.y, moved: false }; }
   render();
 });
 svg.addEventListener('pointermove', (e) => {
@@ -830,16 +862,22 @@ svg.addEventListener('pointermove', (e) => {
   if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
   if (!drag.moved) return;
   if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(Math.max(200, -bbox(drag.c)[1] + 20), Math.min(640, p.y - drag.dy)); }
+  else if (drag.kind === 'shape') {
+    // on tire le milieu du câble pour changer sa forme
+    const w = drag.w, A = endPos(w.a), B = endPos(w.b); w.lift = 0; w.bend = { x: p.x - (A.x + B.x) / 2, y: p.y - (A.y + B.y) / 2 };
+    const L = Math.hypot(A.x - B.x, A.y - B.y) + 2 * Math.hypot(w.bend.x, w.bend.y); w.len = Math.max(w.len || 0, L);
+  }
   else { drag.en.x = p.x - drag.dx; drag.en.y = p.y - drag.dy; }
   later();
 });
 function endDrag(e) {
   if (!drag) return; const d = drag; drag = null; if (d.kind === 'pan') return; const p = pt(e);
+  if (d.kind === 'shape') { update(); return; }
   if (d.kind === 'comp') {
     if (!d.moved) {
       if (d.act === 'bulb') d.c.vissee = !d.c.vissee;
       else if (d.act === 'lever') d.c.ferme = !d.c.ferme;
-      else if (d.act === 'knob') d.c.mode = MODES[(MODES.indexOf(d.c.mode) + 1) % MODES.length];
+      else if (d.act === 'knob') { d.c.mode = MODES[(MODES.indexOf(d.c.mode) + 1) % MODES.length]; modeMsg(d.c); }
       S.sel = { comp: d.c.id };
     } else if (inBin(p)) remove({ comp: d.c.id });
     else S.sel = { comp: d.c.id };
