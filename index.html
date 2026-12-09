@@ -590,7 +590,7 @@ let drag = null;
 function render() {
   updateSides();
   const out = [];
-  out.push(`<rect x="-200" y="-200" width="1800" height="1220" fill="url(#gBench)"/>`);
+  out.push(`<rect x="-700" y="-500" width="2600" height="1700" fill="url(#gBench)"/>`);
   const comps = [...S.comps].sort((p, q) => p.y - q.y);
   for (const c of comps) {
     const body = c.type === 'pile' ? drawPile(c) : c.type === 'lampe' ? drawLampe(c) : c.type === 'inter' ? drawInter(c) : c.type === 'moteur' ? drawMoteur(c) : c.type === 'res' ? drawRes(c) : c.type === 'del' ? drawDel(c) : c.type === 'multi' ? drawMulti(c) : c.type === 'paille' ? drawPaille(c) : drawObj(c);
@@ -702,8 +702,9 @@ function add(type, props = {}, at) {
   S.comps.push(c);
   // le multimètre arrive avec ses deux cordons : noir sur COM, rouge sur V Ω
   if (type === 'multi' && !props.noLeads) {
-    const b = addCable({ term: c.id + ':com' }, F(c.x - 150, c.y - 30), '#222'); b.lead = c.id;
-    const r = addCable({ term: c.id + ':v' }, F(c.x - 150, c.y - 150), '#d62f2f'); r.lead = c.id;
+    const LP = S.meterSpot && S.meterSpot.leads && S.meterSpot.x === c.x && S.meterSpot.y === c.y ? S.meterSpot.leads : [[c.x - 150, c.y - 30], [c.x - 150, c.y - 150]];
+    const b = addCable({ term: c.id + ':com' }, F(LP[0][0], LP[0][1]), '#222'); b.lead = c.id;
+    const r = addCable({ term: c.id + ':v' }, F(LP[1][0], LP[1][1]), '#d62f2f'); r.lead = c.id;
   }
   return c;
 }
@@ -726,30 +727,35 @@ function scenario(v) {
   else if (/^q[23][sd]\d?$/.test(v) || v === 'q7a' || v === 'q7b') {
     // montages prêts, rangés comme sur la fiche : pile à gauche (borne − à gauche), L1 puis L2.
     // Les câbles passent en arcs au-dessus des lampes (un seul croisement en dérivation).
-    // Séance 2 : le circuit est ouvert au repère 1, 2 ou 3 : pince rouge côté +, pince noire côté −.
+    // Séance 2 : le circuit est ouvert au repère 1, 2 ou 3 (pince rouge côté +, pince noire côté −),
+    // et une place libre est laissée juste en dessous : le multimètre sorti de la boîte s'y pose.
     const R = '#d62f2f', N = '#222', G = '#2fa84f';
     const ser = v === 'q7a' || v[2] === 's', pos = v === 'q7b' ? 0 : +v[3] || 0, d2 = v === 'q7b' || (!ser && pos === 2);
-    const p = add('pile', { flip: true }, { x: 170, y: 520 }), l1 = add('lampe', { label: 'L1' }, { x: 470, y: 560 }), l2 = add('lampe', { label: 'L2' }, { x: 800, y: 560 });
-    S.meterSpot = { x: 990, y: 330 };
+    const slot = !pos ? '' : ser ? ['', 'pL1', 'L1L2', 'end'][pos] : ['', 'pL1', 'pL1', 'L1L2'][pos];
+    const X = { '': [170, 470, 800, 0], pL1: [170, 680, 960, 420], L1L2: [170, 430, 970, 700], end: [170, 430, 690, 960] }[slot];
+    const p = add('pile', { flip: true }, { x: X[0], y: 520 }), l1 = add('lampe', { label: 'L1' }, { x: X[1], y: 560 }), l2 = add('lampe', { label: 'L2' }, { x: X[2], y: 560 });
+    const GAP = [X[3], 300];
+    S.meterSpot = slot ? { x: X[3], y: 600, leads: [[X[3] - 30, 655], [X[3] + 60, 655]] } : { x: 990, y: 330 };
     const arc = (w, h) => { w.bend = { x: 0, y: -h }; w.len = 2000; return w; };
+    const half = (a, b, col) => { const w = addCable(a, b, col), A = endPos(w.a), B = endPos(w.b); return arc(w, 30 + Math.hypot(A.x - B.x, A.y - B.y) * 0.22); };
     const link = (a, b, col, h, gap, n) => {
       if (!gap) return arc(addCable(a, b, col), h);
-      arc(addCable(a, F(gap[0] - 24, gap[1]), R), 30); arc(addCable(b, F(gap[0] + 24, gap[1]), N), 30);
-      S.marks.push({ x: gap[0], y: gap[1] + 30, n });
+      half(a, F(GAP[0] - 24, GAP[1]), R); half(b, F(GAP[0] + 24, GAP[1]), N);
+      S.marks.push({ x: GAP[0], y: GAP[1] - 100, n });
     };
     if (ser) {
-      link(T(p, 'p'), T(l1, 'a'), R, 60, pos === 1 && [300, 330], 1);
-      link(T(l1, 'b'), T(l2, 'a'), G, 60, pos === 2 && [644, 380], 2);
-      link(T(l2, 'b'), T(p, 'n'), N, 220, pos === 3 && [520, 170], 3);
+      link(T(p, 'p'), T(l1, 'a'), R, 60, pos === 1, 1);
+      link(T(l1, 'b'), T(l2, 'a'), G, 60, pos === 2, 2);
+      link(T(l2, 'b'), T(p, 'n'), N, 220, pos === 3, 3);
     } else if (d2) {
       // la lampe 1 est reliée seule à la pile : on mesure I1 entre la pile et L1
-      link(T(p, 'p'), T(l1, 'a'), R, 50, pos === 2 && [300, 340], 2);
+      link(T(p, 'p'), T(l1, 'a'), R, 50, pos === 2, 2);
       arc(addCable(T(p, 'p'), T(l2, 'a'), R), 190);
       arc(addCable(T(l1, 'b'), T(l2, 'b'), N), 70);
       arc(addCable(T(l2, 'b'), T(p, 'n'), N), 290);
     } else {
-      link(T(p, 'p'), T(l1, 'a'), R, 60, pos === 1 && [300, 330], 1);
-      link(T(l1, 'a'), T(l2, 'a'), R, 120, pos === 3 && [640, 320], 3);
+      link(T(p, 'p'), T(l1, 'a'), R, 60, pos === 1, 1);
+      link(T(l1, 'a'), T(l2, 'a'), R, 120, pos === 3, 3);
       arc(addCable(T(l1, 'b'), T(l2, 'b'), N), 60);
       arc(addCable(T(l2, 'b'), T(p, 'n'), N), 270);
     }
@@ -836,8 +842,9 @@ function nearestTerm(p, exclude, w, k) {
 }
 let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 const VB0 = { x: 0, y: 0, w: 1120, h: 656 }; let VB = { ...VB0 };
-const setVB = () => { VB.w = Math.max(300, Math.min(1120, VB.w)); VB.h = VB.w * 656 / 1120; VB.x = Math.max(-60, Math.min(1180 - VB.w, VB.x)); VB.y = Math.max(-40, Math.min(696 - VB.h, VB.y)); svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`); };
-const zoomBy = (f, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2) => { const nw = Math.max(300, Math.min(1120, VB.w * f)), k = nw / VB.w; VB.x = cx - (cx - VB.x) * k; VB.y = cy - (cy - VB.y) * k; VB.w = nw; setVB(); };
+const ZMAX = 1900; // on peut dézoomer jusqu'à voir un plan de travail 1,7 fois plus grand
+const setVB = () => { VB.w = Math.max(300, Math.min(ZMAX, VB.w)); VB.h = VB.w * 656 / 1120; VB.x = Math.max(560 - ZMAX / 2 - 40, Math.min(560 + ZMAX / 2 + 40 - VB.w, VB.x)); VB.y = Math.max(328 - ZMAX * 656 / 2240 - 30, Math.min(328 + ZMAX * 656 / 2240 + 30 - VB.h, VB.y)); svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`); };
+const zoomBy = (f, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2) => { const nw = Math.max(300, Math.min(ZMAX, VB.w * f)), k = nw / VB.w; VB.x = cx - (cx - VB.x) * k; VB.y = cy - (cy - VB.y) * k; VB.w = nw; setVB(); };
 document.getElementById('zin').onclick = () => zoomBy(0.75);
 document.getElementById('zout').onclick = () => zoomBy(1 / 0.75);
 document.getElementById('zreset').onclick = () => { VB = { ...VB0 }; setVB(); };
@@ -852,13 +859,17 @@ const ptrUp = (e) => { PTRS.delete(e.pointerId); if (PTRS.size < 2) pinch = null
 svg.addEventListener('pointerup', ptrUp, true); svg.addEventListener('pointercancel', ptrUp, true);
 svg.addEventListener('pointerdown', (e) => {
   if (pinch) return;
-  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (VB.w < 1119) { svg.setPointerCapture(e.pointerId); drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
+  const t = e.target.closest('[data-act]'); if (!t) { S.sel = null; render(); if (Math.abs(VB.w - 1120) > 1 || VB.x || VB.y) { svg.setPointerCapture(e.pointerId); drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, vx: VB.x, vy: VB.y, moved: false }; } return; }
   const p = pt(e), act = t.dataset.act; svg.setPointerCapture(e.pointerId);
   if (act === 'body' || act === 'bulb' || act === 'lever' || act === 'knob') { const c = byId(+t.dataset.id); drag = { kind: 'comp', act, c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false }; }
   else if (act === 'end') { const w = cabById(+t.dataset.cab), en = w[t.dataset.end], q = endPos(en);
     // les pinces accrochées sur celle qu'on prend restent sur la borne
     const me = 'w' + w.id + ':' + t.dataset.end; for (const v of S.cables) for (const k of ['a', 'b']) if (v[k].term === me) v[k].term = en.term;
     en.term = null; en.x = q.x; en.y = q.y; drag = { kind: 'end', w, en, other: w[t.dataset.end === 'a' ? 'b' : 'a'], dx: p.x - q.x, dy: p.y - q.y, x0: p.x, y0: p.y, moved: false }; solve(); }
+  else if (act === 'term' && (byId(+t.dataset.term.split(':')[0]) || {}).type === 'paille') {
+    // toucher un bout de la paille de fer la déplace : aucun câble ne sort de la paille
+    const c = byId(+t.dataset.term.split(':')[0]); drag = { kind: 'comp', act: 'body', c, dx: p.x - c.x, dy: p.y - c.y, x0: p.x, y0: p.y, moved: false };
+  }
   else if (act === 'term') { if (ACC && (ACC.it.cable || 0) - used('cable') <= 0) { flash('Il n\'y a plus de câble dans la boîte.', 2500); return; } const w = addCable({ term: stackOn(t.dataset.term, null) }, F(p.x, p.y)); drag = { kind: 'end', w, en: w.b, other: w.a, dx: 0, dy: 0, x0: p.x, y0: p.y, moved: false, fresh: true }; }
   else if (act === 'cab') { const w = cabById(+t.dataset.cab); S.sel = { cab: w.id }; drag = { kind: 'shape', w, x0: p.x, y0: p.y, moved: false }; }
   render();
@@ -869,7 +880,7 @@ svg.addEventListener('pointermove', (e) => {
   const p = pt(e);
   if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 6) drag.moved = true;
   if (!drag.moved) return;
-  if (drag.kind === 'comp') { drag.c.x = Math.max(80, Math.min(1050, p.x - drag.dx)); drag.c.y = Math.max(Math.max(200, -bbox(drag.c)[1] + 20), Math.min(640, p.y - drag.dy)); }
+  if (drag.kind === 'comp') { drag.c.x = Math.max(560 - ZMAX / 2 + 100, Math.min(560 + ZMAX / 2 - 100, p.x - drag.dx)); drag.c.y = Math.max(328 - ZMAX * 656 / 2240 - bbox(drag.c)[1] + 10, Math.min(328 + ZMAX * 656 / 2240 - 20, p.y - drag.dy)); }
   else if (drag.kind === 'shape') {
     // on tire le milieu du câble pour changer sa forme
     const w = drag.w, A = endPos(w.a), B = endPos(w.b); w.lift = 0; w.bend = { x: p.x - (A.x + B.x) / 2, y: p.y - (A.y + B.y) / 2 };
